@@ -367,6 +367,10 @@ footer .wrap{display:flex;flex-direction:column;gap:8px}
   <p><b>Boussole Métiers</b> est un outil d’aide à la réflexion. Il ne remplace pas un entretien avec un professionnel de l’orientation (psychologue de l’Éducation nationale, conseiller en évolution professionnelle).</p>
   <p>Le questionnaire s’inspire du modèle RIASEC de John Holland ; ce n’est pas un test psychométrique validé. Montants, dates et chiffres relevés sur les sources officielles citées au 15 novembre 2026 ; ils évoluent, vérifiez-les avant toute décision.</p>
   <p><button class="btn small" id="resetAll">Effacer mes réponses</button></p>
+  <div id="bkp" style="margin-top:14px"><p><b>💾 Sauvegarde sans compte</b> (commune au swipe et à la Boussole) : copiez votre code pour retrouver vos choix sur un autre appareil.</p>
+  <p><button class="btn small" id="bkCopy">Copier mon code</button></p>
+  <p><textarea id="bkCode" rows="3" style="width:100%;font:inherit" placeholder="Collez ici un code BM2-…" aria-label="Code de sauvegarde"></textarea></p>
+  <p><button class="btn small" id="bkRest">Restaurer</button> <span id="bkMsg" style="font-size:.9rem"></span></p></div>
 </div></footer>
 <script>
 const L = ["R","I","A","S","E","C"];
@@ -1201,4 +1205,11 @@ function drawCV(ex){
   $("#cvAdd").onchange=e=>{ const v=e.target.value; if(v&&!state.favs.includes(v)){ state.favs.push(v); save(); } drawCV(ex); };
 }
 route();
+
+(function(){const SK="bm_swipe_v1",BK="boussole.v1",g=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return{}}};
+const msg=t=>document.getElementById("bkMsg").textContent=t;
+const mk=()=>{const sw=g(SK),j=JSON.stringify([sw.y||[],sw.n||[],sw.m||[],g(BK)]);return "BM2-"+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const rd=s=>{try{s=String(s).trim();const v=s.slice(0,4);if(v!=="BM1-"&&v!=="BM2-")return null;let b=s.slice(4).replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";const a=JSON.parse(decodeURIComponent(escape(atob(b))));return Array.isArray(a)&&a.length>=3?a:null}catch(e){return null}};
+document.getElementById("bkCopy").onclick=()=>{const c=mk(),t=document.getElementById("bkCode");t.value=c;t.select();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>msg("Code copié ✓"),()=>msg("Copiez le code affiché."))};
+document.getElementById("bkRest").onclick=()=>{const a=rd(document.getElementById("bkCode").value);if(!a){msg("Code non reconnu.");return}const str=x=>Array.isArray(x)?x.filter(i=>typeof i==="string"):[];try{localStorage.setItem(SK,JSON.stringify({y:str(a[0]),n:str(a[1]),m:str(a[2])}));if(a[3]&&typeof a[3]==="object"&&!Array.isArray(a[3]))localStorage.setItem(BK,JSON.stringify(a[3]));msg("Restauré ✓ Rechargement…");setTimeout(()=>location.reload(),600)}catch(e){msg("Échec de la restauration.")}};})();
 </script>

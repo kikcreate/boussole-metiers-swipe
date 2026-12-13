@@ -52,15 +52,19 @@ const byId=Object.fromEntries(M.map(m=>[m.id,m]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const seen=()=>new Set([...S.y,...S.n,...S.m]);
 const LV=['Tous','Sans diplôme','CAP / BEP','Bac','Bac+2','Bac+3','Bac+5 et plus','Bac+8 et plus'];
-function mkCode(){const j=JSON.stringify([S.y,S.n,S.m]);return 'BM1-'+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function readCode(s){try{s=String(s).trim();if(s.slice(0,4)!=='BM1-')return null;let b=s.slice(4).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const a=JSON.parse(decodeURIComponent(escape(atob(b))));if(!Array.isArray(a)||a.length!==3)return null;const ok=x=>Array.isArray(x)?x.filter(i=>typeof i==='string'&&byId[i]):[];return{y:ok(a[0]),n:ok(a[1]),m:ok(a[2])}}catch(e){return null}}
+const BK='boussole.v1';
+const rdB=()=>{try{return JSON.parse(localStorage.getItem(BK)||'{}')||{}}catch(e){return{}}};
+function fav(id,on){const m=byId[id];if(!m||m.neu)return;const b=rdB();let f=Array.isArray(b.favs)?b.favs:[];const has=f.includes(id);if(on&&!has)f.push(id);else if(!on&&has)f=f.filter(x=>x!==id);else return;b.favs=f;try{localStorage.setItem(BK,JSON.stringify(b))}catch(e){}}
+function importFavs(){const f=rdB().favs;if(!Array.isArray(f))return;let ch=false;f.forEach(id=>{if(byId[id]&&!byId[id].neu&&!S.y.includes(id)){S.y.push(id);S.n=S.n.filter(x=>x!==id);S.m=S.m.filter(x=>x!==id);ch=true}});if(ch)save()}
+function mkCode(){const j=JSON.stringify([S.y,S.n,S.m,rdB()]);return 'BM2-'+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function readCode(s){try{s=String(s).trim();const v=s.slice(0,4);if(v!=='BM1-'&&v!=='BM2-')return null;let b=s.slice(4).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const a=JSON.parse(decodeURIComponent(escape(atob(b))));if(!Array.isArray(a)||a.length<3)return null;const ok=x=>Array.isArray(x)?x.filter(i=>typeof i==='string'&&byId[i]):[];const r={y:ok(a[0]),n:ok(a[1]),m:ok(a[2])};if(a[3]&&typeof a[3]==='object'&&!Array.isArray(a[3]))r.b=a[3];return r}catch(e){return null}}
 function aff(){const c={};S.y.forEach(i=>{const m=byId[i];m&&[...m.ri].forEach((k,j)=>c[k]=(c[k]||0)+(j?1:2))});return c}
 function sc(m,c){return [...m.ri].reduce((a,k,j)=>a+(c[k]||0)*(j?1:2),0)}
 function profHTML(L){const c={};L.forEach(x=>[...x.ri].forEach((k,j)=>c[k]=(c[k]||0)+(j?1:2)));const p=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3),mx=p[0][1];
 const s={};L.forEach(x=>s[x.sect]=(s[x.sect]||0)+1);const ss=Object.entries(s).sort((a,b)=>b[1]-a[1]).slice(0,3);
 return `<div class="sec">Ton profil (indicatif, modèle RIASEC)</div>${p.map(([k,v])=>`<div><b>${P[k].nom}</b> · ${P[k].court}<div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}<div class="hint" style="text-align:left">Secteurs les plus aimés : ${ss.map(x=>E(x[0])+' ('+x[1]+')').join(', ')}</div>`}
 const pile=()=>{const s=seen(),c=aff(),l=shuffle(M.filter(m=>!s.has(m.id)&&(sect==='Tous'||m.sect===sect)&&(lvl==='Tous'||m.nl===lvl)));if(S.y.length>=3){const mx=Math.max(1,...l.map(m=>sc(m,c)));const k=new Map(l.map(m=>[m.id,sc(m,c)/mx+Math.random()*.5]));l.sort((a,b)=>k.get(b.id)-k.get(a.id))}return l};
-let queue=pile();
+importFavs();let queue=pile();
 const sects=['Tous',...new Set(M.map(m=>m.sect))];
 function cardHTML(m){const sk=[...new Set(M.map(x=>x.sect))].indexOf(m.sect);const pr=[...m.ri].map(c=>P[c].nom).join(' · ');
 return `<div class="acc" style="--ac:hsl(${sk*33+140} 45% 40%)"></div><div class="stamp y">J’AIME</div><div class="stamp n">PASSE</div><div class="sect">${E(m.sect)}</div><h2>${E(m.nom)}</h2>
@@ -75,17 +79,17 @@ if(view==='l'){const L=S.y.map(i=>byId[i]).filter(Boolean);
 const LM=S.m.map(i=>byId[i]).filter(Boolean);
 m.innerHTML=L.length||LM.length?`${L.length?profHTML(L):''}<div class="sec">♥ Mes métiers aimés (${L.length})</div><div class="list">${L.map(x=>`<div class="item"><div class="row"><div><h3>${E(x.nom)}</h3><small>${E(x.sect)} · ${E(x.niv)}${x.sal?' · dès '+x.sal.toLocaleString('fr-FR')+' €':''}</small></div><button data-r="${x.id}">Retirer</button></div><p style="margin:6px 0 0;font-size:.9rem">${E(x.acces)}</p>${x.fiche?`<a href="${E(x.fiche)}" target="_blank" rel="noopener" style="font-size:.85rem;color:var(--forest)">Fiche Onisep ↗</a>`:''}</div>`).join('')}</div>${LM.length?`<div class="sec">★ À revoir (${LM.length})</div><div class="list">${LM.map(x=>`<div class="item"><div class="row"><div><h3>${E(x.nom)}</h3><small>${E(x.sect)} · ${E(x.niv)}</small></div><button data-r="${x.id}">Retirer</button></div></div>`).join('')}</div>`:''}
 <div style="text-align:center;margin-top:14px"><a class="act" style="text-decoration:none;display:inline-block" href="${SITE}" >Aller plus loin : Boussole Métiers →</a><button class="act s" id="cp">Copier la liste</button><button class="act s" id="rs">Tout recommencer</button></div><div id="pr"></div>`:`<div class="empty"><div class="big">Aucun métier aimé pour l’instant</div>Glissez vers la droite (ou →) sur les métiers qui vous attirent.</div>`;
-m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.y=S.y.filter(i=>i!==b.dataset.r);S.m=S.m.filter(i=>i!==b.dataset.r);save();render()});
-const rs=document.getElementById('rs');if(rs){rs.onclick=()=>{S={y:[],n:[],m:[]};hist=[];save();queue=pile();render()};
+m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{fav(b.dataset.r,false);S.y=S.y.filter(i=>i!==b.dataset.r);S.m=S.m.filter(i=>i!==b.dataset.r);save();render()});
+const rs=document.getElementById('rs');if(rs){rs.onclick=()=>{S.y.forEach(i=>fav(i,false));S={y:[],n:[],m:[]};hist=[];save();queue=pile();render()};
 document.getElementById('cp').onclick=e=>{const t=L.map(x=>'• '+x.nom+' ('+x.sect+', '+x.niv+')').join('\n');navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>e.target.textContent='Copié ✓')};
 }
 m.insertAdjacentHTML('beforeend',`<div class="sec">💾 Sauvegarde sans compte</div><p class="hint" style="text-align:left">Copiez le code et gardez-le (message, notes). Sur un autre appareil, collez-le dans « Restaurer » pour retrouver vos choix.</p>
 <div style="text-align:center"><button class="act s" id="bk">Copier mon code</button></div>
-<textarea id="rcode" rows="3" placeholder="Collez ici un code BM1-…" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink);font:inherit"></textarea>
+<textarea id="rcode" rows="3" placeholder="Collez ici un code BM2-…" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink);font:inherit"></textarea>
 <div style="text-align:center"><button class="act" id="rst">Restaurer</button></div><div class="hint" id="bmsg"></div>`);
 const bm=x=>document.getElementById('bmsg').textContent=x;
 document.getElementById('bk').onclick=e=>{const c=mkCode();const ta=document.getElementById('rcode');ta.value=c;ta.select();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>bm('Code copié ✓'),()=>bm('Copiez le code affiché ci-dessus.'))};
-document.getElementById('rst').onclick=()=>{const r=readCode(document.getElementById('rcode').value);if(!r){bm('Code non reconnu.');return}S=r;hist=[];save();queue=pile();render()};
+document.getElementById('rst').onclick=()=>{const r=readCode(document.getElementById('rcode').value);if(!r){bm('Code non reconnu.');return}const bb=r.b;delete r.b;S=r;if(bb)try{localStorage.setItem(BK,JSON.stringify(bb))}catch(e){}hist=[];save();queue=pile();render()};
 return}
 m.innerHTML=`<div class="filters">${sects.map(s=>`<button class="chip ${s===sect?'on':''}" data-s="${E(s)}">${E(s)}</button>`).join('')}</div>
 <div class="filters">${LV.map(s=>`<button class="chip ${s===lvl?'on':''}" data-l="${E(s)}">${E(s)}</button>`).join('')}</div>
@@ -100,8 +104,8 @@ const c=document.createElement('div');c.className='card';c.innerHTML=cardHTML(qu
 document.getElementById('bn').onclick=()=>fly('n');document.getElementById('bm').onclick=()=>fly('m');document.getElementById('by').onclick=()=>fly('y');document.getElementById('bu').onclick=undo}
 let cur=null;
 function fly(d){const c=document.querySelector('.card:not(.back)');if(!c||!queue.length)return;c.classList.remove('drag');c.style.transform=d==='m'?'translateY(-130%)':`translateX(${d==='y'?'':'-'}130%) rotate(${d==='y'?25:-25}deg)`;c.style.opacity=0;setTimeout(()=>decide(d),230)}
-function decide(d){const id=queue.shift().id;S[d].push(id);hist.push([id,d]);save();render()}
-function undo(){const h=hist.pop();if(!h)return;S[h[1]]=S[h[1]].filter(i=>i!==h[0]);save();queue.unshift(byId[h[0]]);render()}
+function decide(d){const id=queue.shift().id;S[d].push(id);hist.push([id,d]);if(d==='y')fav(id,true);save();render()}
+function undo(){const h=hist.pop();if(!h)return;S[h[1]]=S[h[1]].filter(i=>i!==h[0]);if(h[1]==='y')fav(h[0],false);save();queue.unshift(byId[h[0]]);render()}
 function attach(c){let x0=0,y0=0,dx=0,on=false,lock=false;const sy=c.querySelector('.stamp.y'),sn=c.querySelector('.stamp.n');
 c.onpointerdown=e=>{if(e.target.closest('a'))return;on=true;lock=false;x0=e.clientX;y0=e.clientY;dx=0;c.classList.add('drag');c.setPointerCapture(e.pointerId)};
 c.onpointermove=e=>{if(!on)return;dx=e.clientX-x0;if(!lock&&Math.abs(e.clientY-y0)>Math.abs(dx)+8&&Math.abs(dx)<10){on=false;c.classList.remove('drag');return}lock=true;

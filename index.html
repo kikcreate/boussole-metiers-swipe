@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="fr"><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1D5B45"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boussole Métiers · Swipe</title>
 <meta name="claude:search" content="Application de découverte de métiers façon cartes à faire glisser : droite pour aimer, gauche pour passer, étoile pour revoir plus tard. 95 fiches métiers avec formation, salaire de départ et marché de l'emploi, filtres par secteur et niveau d'études, profil RIASEC calculé à partir des métiers aimés. Style vert sobre, mobile d'abord.">
 <style>
@@ -101,4 +101,5 @@ c.onpointerup=end;c.onpointercancel=end}
 document.getElementById('t-d').onclick=()=>{view='d';render()};document.getElementById('t-l').onclick=()=>{view='l';render()};
 addEventListener('keydown',e=>{if(view!=='d')return;if(e.key==='ArrowRight')fly('y');else if(e.key==='ArrowLeft')fly('n');else if(e.key==='ArrowUp'){e.preventDefault();fly('m')}else if(e.key==='Backspace'){e.preventDefault();undo()}});
 render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

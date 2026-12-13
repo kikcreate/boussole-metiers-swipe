@@ -3,7 +3,7 @@
 Un seul fichier de données : metiers.json -> "M". Ajouter un métier = un objet dans M, puis `python3 build.py`.
 Les 51 premiers métiers (sans "neu") sont aussi dans les données natives de boussole.tpl.html ; ceux avec "neu":1
 sont injectés dans la Boussole au moment du build, avec des champs dérivés (voir derive()).
-Champs : id nom sect ri n nl niv rec desc acces sal fiche bmo neu ; optionnels : q (qualification clé), reg (1 = obligatoire
+Champs : id nom sect ri n nl niv rec desc acces sal fiche bmo neu ; optionnels : ch (chemins [type,texte,durée], types ini/alt/rec/vae/dir), q (qualification clé), reg (1 = obligatoire
 pour exercer), dur (années), vals (liste), kw (mots-clés CV). Règle : faits lus sur Onisep/France Travail, jamais inventés."""
 import json,os,re,unicodedata
 d=os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +34,7 @@ rows=[]
 for m in new:
     f=derive(m)
     rows.append([m['id'],m['nom'],m['sect'],m['ri'],m['nl'],f['dur'],f['vals'],int(bool(m.get('rec'))),m['desc'],m['acces']])
-    x[m['id']]=[m['n'],f['reg'],f['q'],f['kw'],[["ini",m['acces'],"Selon la formation"]]]
+    x[m['id']]=[m['n'],f['reg'],f['q'],f['kw'],(m.get('ch') or [["ini",m['acces'],"Selon la formation"]])]
     if m.get('sal'): sal[m['id']]=[m['sal'],0]
     if m.get('fiche'): fiche[m['id']]=m['fiche']
     if m.get('bmo'): bmo[m['id']]=m['bmo']

@@ -1,0 +1,14 @@
+# Boussole Métiers · Swipe
+
+Découvrir des métiers en faisant glisser des cartes : droite = j'aime, gauche = je passe, ★ = à revoir. 95 métiers, filtres par secteur et niveau, profil RIASEC indicatif. Page unique sans serveur ; les choix restent dans le navigateur.
+
+## Mettre à jour
+1. Modifier `metiers.json` (ajouter un objet dans `M`, champs décrits dans `build.py` de l'ancien dossier : id, nom, sect, ri, n, nl, niv, rec, desc, acces, sal, fiche, bmo, neu) ou `template.html` (design et logique).
+2. `python3 build.py` régénère `index.html` (aussi fait automatiquement par le workflow).
+3. Commit + push sur `main` : GitHub Pages republie.
+
+## Publier (une fois)
+Réglages du dépôt → Pages → Source : **GitHub Actions**. (Pages gratuit : dépôt public.)
+
+## Données
+Faits lus sur Onisep (salaire de départ brut mensuel, formations) et l'enquête BMO 2026 de France Travail ; jamais inventés. Les 44 métiers « Nouveau » ont été lus le 13/12/2026, voir `sources/`.

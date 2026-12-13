@@ -79,8 +79,10 @@ while(out.length<n){if(out.length%5===4&&low.length){const x=low.pop();if(!used.
 while(t<n&&used.has(top[t].id))t++;if(t>=n){const x=low.pop();if(!x)break;if(!used.has(x.id)){used.add(x.id);out.push(x)}continue}const x=top[t++];used.add(x.id);out.push(x);WHY.set(x.id,reason(x))}
 return out}
 function profHTML(L){const w=prefs(),LN=S.n.map(i=>byId[i]).filter(Boolean);const tot=w.n;
-const raw=Object.fromEntries('RIASEC'.split('').map(k=>[k,Math.max(0,w.r[k]||0)]));const mx=Math.max(1e-9,...Object.values(raw));
-const ord=Object.entries(raw).sort((a,b)=>b[1]-a[1]);const code=ord.slice(0,ord[2][1]>0?3:2).filter(x=>x[1]>0).map(x=>x[0]).join('');
+const lk={},sn_={};'RIASEC'.split('').forEach(k=>{lk[k]=0;sn_[k]=0});
+[[S.y,1],[S.m,.5],[S.n,0]].forEach(([A,v])=>A.forEach(i=>{const m=byId[i];m&&[...m.ri].forEach((k,j)=>{const q=j?1:2;lk[k]+=v*q;sn_[k]+=q})}));
+const raw=Object.fromEntries('RIASEC'.split('').map(k=>[k,(lk[k]+1)/(sn_[k]+2)]));const mx=1;
+const ord=Object.entries(raw).sort((a,b)=>b[1]-a[1]);const top=ord.filter(x=>x[1]>=.5&&sn_[x[0]]>=2).slice(0,3);const code=(top.length?top:ord.slice(0,1)).map(x=>x[0]).join('');
 const conf=tot<10?['À confirmer','Encore peu de choix : continuez à swiper pour un profil plus fiable.']:tot<30?['En cours','Le profil commence à se dessiner.']:['Assez solide','Profil établi sur '+tot+' choix.'];
 const cnt=(A,f)=>{const o={};A.forEach(x=>{const v=f(x);o[v]=(o[v]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
 const sy=cnt(L,x=>x.sect).slice(0,3),sn=cnt(LN,x=>x.sect).filter(x=>!sy.some(y=>y[0]===x[0])).slice(0,2);
@@ -90,8 +92,8 @@ const sn2=seen(),sugg=M.filter(m=>!sn2.has(m.id)).map(m=>[m,sc(m,w)]).sort((a,b)
 const k1=ord[0][0],k2=ord[1][0];
 return `<div class="sec">Votre profil (indicatif, modèle RIASEC)</div>
 <div class="pf"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="code">${code||'?'}</div><small>${code.split('').map(k=>P[k].nom).join(' · ')}</small></div><span class="tag">${conf[0]}</span></div><p class="hint" style="text-align:left;margin:6px 0 0">${conf[1]} Calculé à partir de vos ♥ (et, en moins, de vos ✕) : une piste de réflexion, pas un verdict.</p></div>
-<div class="pf">${ord.map(([k,v])=>`<div><b>${P[k].nom}</b> · ${P[k].court}<div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</div>
-${[k1,k2].filter(k=>raw[k]>0).map(k=>`<div class="pf"><h4>${P[k].nom}</h4><p>${PD[k].t}</p><p><b>Milieux typiques :</b> ${PD[k].e}</p><p><b>Qualités souvent utiles :</b> ${PD[k].f}</p></div>`).join('')}
+<div class="pf">${ord.map(([k,v])=>`<div><b>${P[k].nom}</b> · ${P[k].court}<div class="bar"><i style="width:${Math.round(v*100)}%"></i></div><small>${Math.round(v*100)} % d’adhésion</small></div>`).join('')}</div>
+${[k1,k2].filter(k=>raw[k]>=.5).map(k=>`<div class="pf"><h4>${P[k].nom}</h4><p>${PD[k].t}</p><p><b>Milieux typiques :</b> ${PD[k].e}</p><p><b>Qualités souvent utiles :</b> ${PD[k].f}</p></div>`).join('')}
 <div class="pf"><h4>Ce que vos choix disent</h4>
 ${sy.length?`<p>♥ Secteurs qui vous attirent : ${sy.map(x=>E(x[0])+' ('+x[1]+')').join(', ')}</p>`:''}
 ${sn.length?`<p>✕ Secteurs que vous écartez : ${sn.map(x=>E(x[0])+' ('+x[1]+')').join(', ')}</p>`:''}

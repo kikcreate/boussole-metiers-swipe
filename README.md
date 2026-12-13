@@ -6,7 +6,7 @@ Découvrir des métiers en faisant glisser des cartes : droite = j'aime, gauche 
 
 ## Mettre à jour
 1. Modifier `metiers.json` (ajouter un objet dans `M`, champs décrits dans `build.py` de l'ancien dossier : id, nom, sect, ri, n, nl, niv, rec, desc, acces, sal, fiche, bmo, neu) ou `template.html` (design et logique).
-2. `python3 build.py` régénère `index.html` (aussi fait automatiquement par le workflow).
+2. `python3 build.py` régénère `index.html` (swipe) et `boussole.html` (Boussole complète) à partir du même `metiers.json` : un métier ajouté apparaît dans les deux. Le workflow le fait aussi automatiquement. `boussole.tpl.html` = modèle de la Boussole.
 3. Commit + push sur `main` : GitHub Pages republie.
 
 ## Publier (une fois)

@@ -39,14 +39,14 @@ main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:0 16px 20px;display
 footer{text-align:center;font-size:.75rem;color:var(--muted);padding:10px 16px 16px}
 .prof{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.pb{flex:1 1 45%;background:var(--soft);border-radius:10px;padding:6px 10px;font-size:.85rem}
 </style></head><body>
-<header><h1>🧭 Boussole · Swipe</h1><nav><button id="t-d" class="on">Découvrir</button><button id="t-l">❤ Mes choix (<span id="cnt">0</span>)</button></nav></header>
+<header><h1>🧭 Boussole · Swipe</h1><nav style="flex-wrap:wrap;justify-content:flex-end"><a class="chip" href="boussole.html" style="text-decoration:none">🧭 Boussole</a><button id="t-d" class="on">Découvrir</button><button id="t-l">❤ Mes choix (<span id="cnt">0</span>)</button></nav></header>
 <main id="m"></main>
 <footer>Données : Onisep, CIDJ, enquête BMO 2026 (France Travail) ; fiches des 44 métiers « Nouveau » lues sur Onisep le 13/12/2026, les autres au 15/11/2026. Salaires : montants de départ bruts mensuels indicatifs. Rien n’est envoyé : vos choix restent dans votre navigateur.</footer>
 <script>
 const D=__DATA__;const M=D.M,P=D.P;
 const SK='bm_swipe_v1';let S={y:[],n:[],m:[]};try{S=Object.assign(S,JSON.parse(localStorage.getItem(SK))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
-let sect='Tous',lvl='Tous',view='d',hist=[];const SITE='https://claude.ai/artifact/VvFXRE2yndbduYchiHpiLF';
+let sect='Tous',lvl='Tous',view='d',hist=[];const SITE='boussole.html';
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const byId=Object.fromEntries(M.map(m=>[m.id,m]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -74,7 +74,7 @@ const m=document.getElementById('m');
 if(view==='l'){const L=S.y.map(i=>byId[i]).filter(Boolean);
 const LM=S.m.map(i=>byId[i]).filter(Boolean);
 m.innerHTML=L.length||LM.length?`${L.length?profHTML(L):''}<div class="sec">♥ Mes métiers aimés (${L.length})</div><div class="list">${L.map(x=>`<div class="item"><div class="row"><div><h3>${E(x.nom)}</h3><small>${E(x.sect)} · ${E(x.niv)}${x.sal?' · dès '+x.sal.toLocaleString('fr-FR')+' €':''}</small></div><button data-r="${x.id}">Retirer</button></div><p style="margin:6px 0 0;font-size:.9rem">${E(x.acces)}</p>${x.fiche?`<a href="${E(x.fiche)}" target="_blank" rel="noopener" style="font-size:.85rem;color:var(--forest)">Fiche Onisep ↗</a>`:''}</div>`).join('')}</div>${LM.length?`<div class="sec">★ À revoir (${LM.length})</div><div class="list">${LM.map(x=>`<div class="item"><div class="row"><div><h3>${E(x.nom)}</h3><small>${E(x.sect)} · ${E(x.niv)}</small></div><button data-r="${x.id}">Retirer</button></div></div>`).join('')}</div>`:''}
-<div style="text-align:center;margin-top:14px"><a class="act" style="text-decoration:none;display:inline-block" href="${SITE}" target="_blank" rel="noopener">Aller plus loin : Boussole Métiers ↗</a><button class="act s" id="cp">Copier la liste</button><button class="act s" id="rs">Tout recommencer</button></div><div id="pr"></div>`:`<div class="empty"><div class="big">Aucun métier aimé pour l’instant</div>Glissez vers la droite (ou →) sur les métiers qui vous attirent.</div>`;
+<div style="text-align:center;margin-top:14px"><a class="act" style="text-decoration:none;display:inline-block" href="${SITE}" >Aller plus loin : Boussole Métiers →</a><button class="act s" id="cp">Copier la liste</button><button class="act s" id="rs">Tout recommencer</button></div><div id="pr"></div>`:`<div class="empty"><div class="big">Aucun métier aimé pour l’instant</div>Glissez vers la droite (ou →) sur les métiers qui vous attirent.</div>`;
 m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.y=S.y.filter(i=>i!==b.dataset.r);S.m=S.m.filter(i=>i!==b.dataset.r);save();render()});
 const rs=document.getElementById('rs');if(rs){rs.onclick=()=>{S={y:[],n:[],m:[]};hist=[];save();queue=pile();render()};
 document.getElementById('cp').onclick=e=>{const t=L.map(x=>'• '+x.nom+' ('+x.sect+', '+x.niv+')').join('\n');navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>e.target.textContent='Copié ✓')};

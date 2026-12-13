@@ -1,0 +1,1204 @@
+<title>Boussole Métiers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout : une carte de randonnée. Un sentier balisé (traits blanc/rouge des GR) relie 4 étapes ; chaque vue est une halte. */
+:root{
+  --paper:#EEF2EE; --card:#FFFFFF; --ink:#12241D; --muted:#55665E; --line:#CFD9D2;
+  --forest:#1D5B45; --forest-soft:#DCEBE3; --trail:#C9302A; --sun:#E9B824; --sky:#2B6CB0; --on-forest:#F4FAF6; --stripe:#FFFFFF; --on-sun:#12241D;
+  --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:14px; --maxw:1120px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0E1915; --card:#16261F; --ink:#E8F0EB; --muted:#9DB0A6; --line:#28392F;
+  --forest:#3FA37F; --forest-soft:#1B3329; --trail:#FF6B5E; --sun:#F3CB4E; --sky:#74ADEB; --on-forest:#08130F; --stripe:#F2F5F3; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --paper:#0E1915; --card:#16261F; --ink:#E8F0EB; --muted:#9DB0A6; --line:#28392F;
+  --forest:#3FA37F; --forest-soft:#1B3329; --trail:#FF6B5E; --sun:#F3CB4E; --sky:#74ADEB; --on-forest:#08130F; --stripe:#F2F5F3; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55;
+  background-image:radial-gradient(circle at 1px 1px,var(--line) 1px,transparent 0);background-size:26px 26px}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2.4rem,6.4vw,4.6rem);font-weight:800;letter-spacing:-.03em}
+h2{font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800}
+h3{font-size:1.25rem;font-weight:600}
+p{margin:0}
+a{color:var(--forest);text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:6px}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.15rem;color:var(--muted);max-width:58ch}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* balisage GR : deux traits */
+.balise{display:inline-flex;flex-direction:column;gap:3px;flex:none}
+.balise i{display:block;width:34px;height:8px;border-radius:2px;background:var(--stripe);border:1px solid var(--line)}
+.balise i+i{background:var(--trail);border-color:var(--trail)}
+.balise.j i+i{background:var(--sun);border-color:var(--sun)}
+
+/* header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:800;font-size:1.2rem;text-decoration:none;color:var(--ink)}
+.brand svg{width:30px;height:30px}
+.nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav a{padding:7px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:.95rem}
+.nav a:hover{background:var(--forest-soft)}
+.nav a[aria-current="page"]{background:var(--ink);color:var(--paper)}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-weight:700;text-decoration:none;color:var(--ink);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--forest);border-color:var(--forest);color:var(--on-forest)}
+.btn.small{padding:8px 14px;font-size:.92rem;border-width:1.5px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:.93rem}
+button.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tag{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.04em;padding:3px 8px;border-radius:6px;background:var(--forest-soft);color:var(--ink);white-space:nowrap}
+.tag.hot{background:var(--trail);color:var(--stripe)}
+:root[data-theme="dark"] .tag.hot{color:var(--on-forest)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tag.hot{color:var(--on-forest)}}
+
+section.view{padding-block:36px 72px}
+.band{padding-block:44px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+
+/* accueil */
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:32px;align-items:center;padding-block:28px 12px}
+.hero>*{min-width:0}
+.hero h1 em{font-style:normal;color:var(--forest);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:-.06em;height:.12em;background:var(--sun);border-radius:4px;z-index:-1}
+.compass{width:100%;max-width:340px;margin-inline:auto;display:block}
+.compass .needle{transform-origin:150px 150px;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.compass text{font-family:var(--f-display);font-weight:800;fill:var(--ink)}
+.profils{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.profils button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.profils button:hover,.profils button:focus-visible{border-color:var(--forest)}
+.profils b{font-family:var(--f-display);font-size:1.05rem}
+.profils button[aria-pressed="true"]{border-color:var(--forest);background:var(--forest-soft)}
+.profils span{color:var(--muted);font-size:.92rem}
+.sentier{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.sentier li{padding:0 18px 0 0;display:flex;flex-direction:column;gap:10px;position:relative;min-width:0}
+.sentier li::before{content:"";position:absolute;top:10px;left:44px;right:6px;border-top:3px dashed var(--line)}
+.sentier li:last-child::before{display:none}
+.sentier .n{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);letter-spacing:.1em}
+.sentier a{font-weight:700}
+.situs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.situs button{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px}
+.situs button[aria-pressed="true"]{border-color:var(--forest);background:var(--forest-soft)}
+.situs b{font-family:var(--f-display);font-size:1.1rem}
+.situs span{color:var(--muted);font-size:.93rem}
+.firststeps{border-left:6px solid var(--forest);background:var(--card);padding:20px 22px;border-radius:0 var(--r) var(--r) 0}
+.firststeps ol{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+details.myth{border-bottom:1px solid var(--line);padding:16px 0}
+details.myth summary{cursor:pointer;font-family:var(--f-display);font-weight:600;font-size:1.15rem;list-style:none;display:flex;gap:12px;align-items:baseline}
+details.myth summary::-webkit-details-marker{display:none}
+details.myth summary::before{content:"+";font-family:var(--f-mono);color:var(--trail);font-weight:600;flex:none;width:1ch}
+details.myth[open] summary::before{content:"–"}
+details.myth p{margin:10px 0 0 calc(1ch + 12px);color:var(--muted);max-width:65ch}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fact{background:var(--ink);color:var(--paper);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:8px}
+.fact b{font-family:var(--f-display);font-size:2.3rem;font-weight:800;line-height:1;color:var(--sun);font-variant-numeric:tabular-nums}
+.fact a{color:inherit;font-size:.8rem;opacity:.8;font-family:var(--f-mono)}
+:root[data-theme="dark"] .fact{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fact{background:var(--card);color:var(--ink);border:1px solid var(--line)}}
+
+/* test */
+.quiz{max-width:720px;margin-inline:auto}
+.progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--trail) 0 18px,var(--stripe) 18px 26px);transition:width .3s}
+.q{font-family:var(--f-display);font-size:clamp(1.5rem,4vw,2.1rem);font-weight:600;line-height:1.15;min-height:3.4em;text-wrap:balance}
+.answers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.answers button{padding:16px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
+.answers button:hover{border-color:var(--forest)}
+.answers button[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:var(--on-forest)}
+.vals{display:flex;flex-wrap:wrap;gap:10px}
+.result-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:28px;align-items:start}
+.result-grid>*{min-width:0}
+.radar{width:100%;max-width:380px;display:block;margin-inline:auto}
+.radar text{font-family:var(--f-mono);font-size:11px;fill:var(--ink)}
+.code{font-family:var(--f-display);font-weight:800;font-size:clamp(3rem,9vw,5rem);letter-spacing:.04em;line-height:1;color:var(--forest)}
+.match{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.match .pct{font-family:var(--f-mono);font-weight:600;font-size:1.05rem;width:3.4em;font-variant-numeric:tabular-nums;color:var(--forest)}
+.match .why{color:var(--muted);font-size:.9rem}
+.match>div{min-width:0}
+
+/* métiers */
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters input[type=search],.filters select{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:9px 16px;max-width:100%}
+.filters input[type=search]{flex:1 1 220px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.job{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;text-align:left;position:relative}
+.job:hover{border-color:var(--forest)}
+.job h3{font-size:1.12rem;padding-right:34px}
+.job p{color:var(--muted);font-size:.93rem}
+.job .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.job .open{background:none;border:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:10px;flex:1}
+.star{position:absolute;top:12px;right:12px;background:none;border:0;font-size:1.35rem;line-height:1;color:var(--muted);padding:4px}
+.star[aria-pressed="true"]{color:var(--sun)}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:0;width:min(680px,calc(100vw - 32px));max-height:86vh}
+dialog::backdrop{background:rgba(8,19,15,.6)}
+.dlg{padding:26px;display:flex;flex-direction:column;gap:16px}
+.dlg h4{font-size:.8rem;font-family:var(--f-mono);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.dlg ul{margin:0;padding-left:20px}
+.riasec-bar{display:flex;gap:6px}
+.riasec-bar span{font-family:var(--f-mono);font-weight:600;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;border:1.5px solid var(--line);color:var(--muted)}
+.riasec-bar span.on{background:var(--forest);border-color:var(--forest);color:var(--on-forest)}
+
+/* v2 */
+.hexwrap{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:28px;align-items:center}
+.hexwrap>*{min-width:0}
+#hex{width:100%;display:block}
+#hex polygon{cursor:pointer;stroke:var(--paper);stroke-width:3}
+#hex text{font-family:var(--f-display);font-weight:800;pointer-events:none}
+.parcours{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.parcours article{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px}
+.parcours .who{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.sel,.filters select{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:9px 16px;max-width:100%}
+.group{grid-column:1/-1;font-family:var(--f-display);font-weight:800;font-size:1.3rem;margin-top:10px}
+.chemins{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.chemins li{border-left:4px solid var(--forest);padding:2px 0 2px 12px}
+.chemins li.vae{border-color:var(--sun)}.chemins li.dir{border-color:var(--trail)}.chemins li.alt{border-color:var(--sky)}
+.chemins b{font-family:var(--f-display)}
+.chemins .dur{font-family:var(--f-mono);font-size:.74rem;color:var(--muted);margin-left:6px;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+table.cmp{border-collapse:collapse;width:100%;font-size:.93rem}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;min-width:150px}
+table.cmp th:first-child{min-width:110px;font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:400}
+table.cmp thead th{font-family:var(--f-display);font-size:1rem}
+textarea{font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px;width:100%;resize:vertical}
+.cvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.cvcard{display:flex;flex-direction:column;gap:10px}
+.ok{color:var(--forest);font-weight:700}.miss{color:var(--trail);font-weight:700}
+@media (max-width:820px){.hexwrap{grid-template-columns:1fr}#hex{max-width:300px;margin-inline:auto}}
+
+/* aides */
+.aides{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.aide{display:flex;flex-direction:column;gap:10px}
+.aide .who{font-family:var(--f-mono);font-size:.76rem;color:var(--muted);letter-spacing:.03em}
+.aide dl{margin:0;display:grid;gap:8px}
+.aide dt{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.aide dd{margin:0;font-size:.95rem}
+.aide a{margin-top:auto;font-weight:700}
+
+/* plan */
+.plan{max-width:780px}
+.step{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.step input{width:24px;height:24px;margin-top:3px;accent-color:var(--forest)}
+.step label{font-family:var(--f-display);font-weight:600;font-size:1.15rem;cursor:pointer}
+.step.done label{text-decoration:line-through;color:var(--muted)}
+.step p{color:var(--muted);font-size:.96rem;margin-top:4px}
+.step .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:.93rem}
+.kit{background:var(--forest-soft);border-radius:var(--r);padding:20px}
+.kit ol{margin:8px 0 0;padding-left:22px}
+.note{font-size:.88rem;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-block:28px 40px;font-size:.88rem;color:var(--muted)}
+footer .wrap{display:flex;flex-direction:column;gap:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:99px;font-size:.92rem;z-index:20}
+
+@media (max-width:820px){
+  .hero,.result-grid{grid-template-columns:1fr}
+  .profils,.situs,.facts{grid-template-columns:1fr 1fr}
+  .sentier{grid-template-columns:1fr;gap:22px}
+  .sentier li::before{display:none}
+  .nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .nav a{white-space:nowrap;padding:6px 10px;font-size:.9rem}
+}
+@media (max-width:520px){
+  body{font-size:16px}
+  .profils,.situs,.facts{grid-template-columns:1fr}
+  .answers{grid-template-columns:1fr 1fr}
+  .match{grid-template-columns:auto 1fr}
+  .match .btn{grid-column:1/-1;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#accueil" aria-label="Boussole Métiers, accueil">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M16 5l4 11-4 11-4-11z" fill="var(--trail)"/><path d="M16 16l4 0-4 11-4-11z" fill="var(--ink)"/></svg>
+    Boussole Métiers
+  </a>
+  <nav class="nav" aria-label="Navigation principale">
+    <a href="#accueil" data-nav="accueil">Accueil</a>
+    <a href="#test" data-nav="test">Le test</a>
+    <a href="#metiers" data-nav="metiers">Métiers</a>
+    <a href="#aides" data-nav="aides">Aides et dispositifs</a>
+    <a href="#cv" data-nav="cv">Mon CV</a>
+    <a href="#plan" data-nav="plan">Mon plan</a>
+    <a href="index.html" style="font-weight:700">🃏 Swipe des métiers</a>
+  </nav>
+</div></header>
+
+<main>
+<!-- ============ ACCUEIL ============ -->
+<section class="view" id="v-accueil"><div class="wrap stack" style="gap:56px">
+  <div class="hero">
+    <div class="stack" style="gap:22px">
+      <span class="eyebrow">Orientation · Réorientation · Reconversion</span>
+      <h1>Trouver sa voie, <em>un pas après l’autre.</em></h1>
+      <p class="lede">Personne ne trouve son métier d’un coup. On le trouve en avançant : mieux se connaître, explorer, essayer, puis se lancer. Ce site vous guide sur ce sentier, avec des repères fiables et des actions concrètes à chaque étape.</p>
+      <div class="row">
+        <a class="btn primary" href="#test">Faire le test · 8 min</a>
+        <a class="btn" href="#metiers">Explorer les métiers</a>
+        <a class="btn" href="#cv">Analyser mon CV</a>
+      </div>
+      <p class="note">Gratuit, sans inscription. Vos réponses restent dans votre navigateur.</p>
+    </div>
+    <svg class="compass" viewBox="0 0 300 300" role="img" aria-label="Boussole des six familles d’intérêts professionnels">
+      <circle cx="150" cy="150" r="138" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>
+      <circle cx="150" cy="150" r="104" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 6"/>
+      <g id="compassLabels"></g>
+      <g class="needle" id="needle"><path d="M150 52 L166 150 L150 248 L134 150 Z" fill="var(--ink)"/><path d="M150 52 L166 150 L134 150 Z" fill="var(--trail)"/><circle cx="150" cy="150" r="9" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/></g>
+    </svg>
+  </div>
+
+  <div class="stack">
+    <span class="eyebrow">Les six familles d’intérêts (modèle RIASEC)</span>
+    <h2>Six directions possibles. Laquelle vous attire ?</h2>
+    <p class="lede">Le psychologue John Holland a montré que nos goûts professionnels se rangent en six grandes familles. La plupart des gens en combinent deux ou trois. Cliquez sur une famille pour la découvrir.</p>
+    <div class="hexwrap"><svg id="hex" viewBox="0 0 320 300" role="img" aria-label="Hexagone des six familles RIASEC"></svg><div class="stack"><div class="profils" id="profils"></div><div class="card stack" id="profDetail" aria-live="polite" style="gap:8px"></div></div></div>
+  </div>
+
+  <div class="stack" style="gap:24px">
+    <span class="eyebrow">Le sentier</span>
+    <h2>Quatre étapes balisées</h2>
+    <ol class="sentier">
+      <li><span class="balise" aria-hidden="true"><i></i><i></i></span><span class="n">ÉTAPE 1</span><h3>Se connaître</h3><p>24 affirmations pour repérer ce qui vous motive vraiment, puis vos priorités et vos contraintes.</p><a href="#test">Faire le test</a></li>
+      <li><span class="balise" aria-hidden="true"><i></i><i></i></span><span class="n">ÉTAPE 2</span><h3>Explorer</h3><p>Des fiches métiers classées selon votre profil : quotidien, accès, durée de formation.</p><a href="#metiers">Voir les métiers</a></li>
+      <li><span class="balise" aria-hidden="true"><i></i><i></i></span><span class="n">ÉTAPE 3</span><h3>Se faire aider</h3><p>CPF, conseil en évolution professionnelle, VAE, Parcoursup… les dispositifs qui existent pour vous.</p><a href="#aides">Voir les dispositifs</a></li>
+      <li><span class="balise j" aria-hidden="true"><i></i><i></i></span><span class="n">ÉTAPE 4</span><h3>Passer à l’action</h3><p>Un plan personnalisé, à cocher au fil des semaines, avec les bons interlocuteurs.</p><a href="#plan">Ouvrir mon plan</a></li>
+    </ol>
+  </div>
+
+  <div class="stack">
+    <span class="eyebrow">Votre point de départ</span>
+    <h2>Où en êtes-vous aujourd’hui ?</h2>
+    <p class="lede">Choisissez votre situation : les dispositifs et votre plan d’action s’adaptent.</p>
+    <div class="situs" id="situs"></div>
+    <div class="firststeps" id="firststeps" aria-live="polite"></div>
+  </div>
+
+  <div class="stack" id="factsBlock" hidden>
+    <span class="eyebrow">Quelques repères</span>
+    <h2>Changer de voie, c’est courant</h2>
+    <div class="facts" id="facts"></div>
+  </div>
+
+  <div class="stack">
+    <span class="eyebrow">Parcours types</span>
+    <h2>À quoi peut ressembler un changement de voie</h2>
+    <p class="lede">Quatre exemples construits à partir des dispositifs existants. Ce ne sont pas des témoignages : ils montrent l’enchaînement des étapes et un ordre de grandeur des délais.</p>
+    <div class="parcours" id="parcours"></div>
+  </div>
+
+  <div class="stack" style="gap:8px">
+    <span class="eyebrow">Idées reçues</span>
+    <h2>Ce qu’on se dit, et ce qui est vrai</h2>
+    <div id="myths"></div>
+  </div>
+</div></section>
+
+<!-- ============ TEST ============ -->
+<section class="view" id="v-test" hidden><div class="wrap"><div class="quiz stack" id="quiz" style="gap:24px"></div></div></section>
+
+<!-- ============ METIERS ============ -->
+<section class="view" id="v-metiers" hidden><div class="wrap stack" style="gap:22px">
+  <span class="eyebrow">Étape 2 · Explorer</span>
+  <h2>Les métiers</h2>
+  <p class="lede" id="metiersLede"></p>
+  <div class="filters">
+    <input type="search" id="fq" placeholder="Rechercher un métier…" aria-label="Rechercher un métier">
+    <select id="fsect" aria-label="Secteur"></select>
+    <select id="fdur" aria-label="Durée de formation">
+      <option value="9">Toute durée de formation</option>
+      <option value="1">Formation d’1 an ou moins</option>
+      <option value="3">Jusqu’à 3 ans</option>
+    </select>
+    <select id="ffam" aria-label="Famille d’intérêts"></select>
+    <select id="fniv" aria-label="Niveau de diplôme">
+      <option value="9">Tout niveau de diplôme</option><option value="0">Accessible sans diplôme</option><option value="3">Jusqu’au CAP</option><option value="4">Jusqu’au bac</option><option value="5">Jusqu’à bac+2</option><option value="6">Jusqu’à bac+3</option>
+    </select>
+    <select id="facc" aria-label="Voie d’accès"><option value="">Toute voie d’accès</option></select>
+    <select id="fval" aria-label="Critère"><option value="">Tout critère</option></select>
+    <button class="chip" id="frec" aria-pressed="false">Recrute beaucoup</button>
+    <button class="chip" id="ffav" aria-pressed="false">★ Mes favoris</button>
+  </div>
+  <div class="row" style="justify-content:space-between"><p class="note" id="jobCount"></p>
+    <div class="row"><label class="note" for="fsort">Classer par</label><select id="fsort" class="sel"></select><button class="btn small" id="cmpBtn">Comparer mes favoris</button><button class="btn small" id="fclear">Réinitialiser</button></div></div>
+  <div class="grid" id="jobs"></div>
+  <p class="note">« Recrute beaucoup » : métiers classés parmi les plus recherchés ou les plus difficiles à pourvoir dans l’enquête Besoins en main-d’œuvre 2026 de France Travail. D’autres métiers recrutent aussi. La situation varie selon les régions : vérifiez pour votre bassin d’emploi sur <a href="https://statistiques.francetravail.org/bmo" target="_blank" rel="noopener">statistiques.francetravail.org/bmo</a>. Les durées de formation sont des ordres de grandeur.</p>
+</div></section>
+<dialog id="jobDlg" aria-labelledby="jobTitle"><div class="dlg" id="jobDlgBody"></div></dialog>
+
+<!-- ============ AIDES ============ -->
+<section class="view" id="v-aides" hidden><div class="wrap stack" style="gap:22px">
+  <span class="eyebrow">Étape 3 · Se faire aider</span>
+  <h2>Aides et dispositifs</h2>
+  <p class="lede">En France, on a le droit d’être accompagné et financé pour s’orienter ou changer de métier. Voici les principaux dispositifs, avec le lien officiel à chaque fois.</p>
+  <div class="filters" id="aideFilters" role="group" aria-label="Filtrer selon votre situation"></div>
+  <div class="aides" id="aides"></div>
+  <p class="note">Les montants et conditions évoluent régulièrement. Avant toute décision, vérifiez sur le site officiel indiqué ou auprès d’un conseiller en évolution professionnelle.</p>
+</div></section>
+
+<!-- ============ CV ============ -->
+<section class="view" id="v-cv" hidden><div class="wrap stack" style="gap:22px">
+  <span class="eyebrow">Votre point de départ réel</span>
+  <h2>Mon CV : ce que j’ai déjà, ce qu’il me manque</h2>
+  <p class="lede">Collez votre CV ou importez-le. Le site repère vos diplômes et vos compétences, puis indique pour chaque métier visé la qualification manquante et le chemin le plus court.</p>
+  <div class="card stack">
+    <p class="note"><b>Confidentialité :</b> l’analyse se fait entièrement dans votre navigateur. Votre CV n’est envoyé nulle part et n’est pas conservé quand vous fermez la page.</p>
+    <textarea id="cvText" rows="9" aria-label="Texte de votre CV" placeholder="Collez ici le texte de votre CV : expériences, formations, compétences…"></textarea>
+    <div class="row"><button class="btn primary" id="cvGo">Analyser</button><label class="btn small" for="cvFile">Importer un fichier (PDF ou texte)</label><input type="file" id="cvFile" accept=".pdf,.txt,text/plain,application/pdf" style="position:absolute;opacity:0;width:1px;height:1px"><button class="btn small" id="cvEx">Essayer avec un CV d’exemple</button><button class="btn small" id="cvClear">Effacer</button></div>
+  </div>
+  <div class="stack" id="cvOut" style="gap:22px" aria-live="polite"></div>
+</div></section>
+
+<!-- ============ PLAN ============ -->
+<section class="view" id="v-plan" hidden><div class="wrap"><div class="plan stack" id="plan" style="gap:22px"></div></div></section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Boussole Métiers</b> est un outil d’aide à la réflexion. Il ne remplace pas un entretien avec un professionnel de l’orientation (psychologue de l’Éducation nationale, conseiller en évolution professionnelle).</p>
+  <p>Le questionnaire s’inspire du modèle RIASEC de John Holland ; ce n’est pas un test psychométrique validé. Montants, dates et chiffres relevés sur les sources officielles citées au 15 novembre 2026 ; ils évoluent, vérifiez-les avant toute décision.</p>
+  <p><button class="btn small" id="resetAll">Effacer mes réponses</button></p>
+</div></footer>
+<script>
+const L = ["R","I","A","S","E","C"];
+const PROFILS = {
+  R:{nom:"Réaliste", court:"Faire, fabriquer, réparer", desc:"Vous aimez agir sur le réel : manipuler, construire, réparer, être sur le terrain. Vous jugez un travail à son résultat visible.", env:"Ateliers, chantiers, extérieur, technique, soin technique."},
+  I:{nom:"Investigateur", court:"Comprendre, analyser", desc:"Vous aimez comprendre comment les choses fonctionnent, enquêter, résoudre des problèmes complexes et apprendre en continu.", env:"Laboratoires, bureaux d’études, numérique, santé, expertise."},
+  A:{nom:"Artistique", court:"Imaginer, créer", desc:"Vous aimez inventer, exprimer, donner une forme aux idées. Vous avez besoin de liberté et supportez mal la routine.", env:"Design, communication, artisanat d’art, culture, médias."},
+  S:{nom:"Social", court:"Aider, transmettre", desc:"Vous aimez être utile aux autres : écouter, soigner, accompagner, former. Le sens de votre travail passe par les personnes.", env:"Santé, social, éducation, accompagnement, ressources humaines."},
+  E:{nom:"Entreprenant", court:"Convaincre, diriger", desc:"Vous aimez lancer, décider, convaincre et entraîner les autres. Les défis et les responsabilités vous stimulent.", env:"Commerce, management, création d’entreprise, gestion de projet."},
+  C:{nom:"Conventionnel", court:"Structurer, fiabiliser", desc:"Vous aimez que les choses soient claires, précises et bien tenues. On peut compter sur vous pour la rigueur et la fiabilité.", env:"Gestion, comptabilité, administration, logistique, qualité."}
+};
+const QUESTIONS = [
+ ["R","Réparer ou monter quelque chose de mes mains"],
+ ["I","Chercher la cause d’un problème jusqu’à la comprendre"],
+ ["A","Créer quelque chose d’original : image, texte, objet, musique, espace…"],
+ ["S","Aider, soigner ou accompagner des personnes"],
+ ["E","Convaincre, négocier, défendre une idée ou un produit"],
+ ["C","Organiser et planifier pour que tout soit carré"],
+ ["R","Travailler dehors, bouger, être sur le terrain"],
+ ["I","Analyser des données, des chiffres ou des résultats"],
+ ["A","Avoir une grande liberté dans ma façon de travailler"],
+ ["S","Expliquer, transmettre, former quelqu’un"],
+ ["E","Prendre des décisions et en porter la responsabilité"],
+ ["C","Suivre des procédures précises et fiables"],
+ ["R","Utiliser des outils, des machines ou conduire des engins"],
+ ["I","Apprendre en continu des sujets techniques ou scientifiques"],
+ ["A","Soigner l’esthétique, le style, les détails visuels"],
+ ["S","Écouter quelqu’un et l’aider à trouver une solution"],
+ ["E","Lancer un projet, monter ma propre activité"],
+ ["C","Gérer des dossiers, des budgets ou des plannings"],
+ ["R","Voir un résultat concret et visible à la fin de ma journée"],
+ ["I","Résoudre un problème complexe, même si cela prend du temps"],
+ ["A","Imaginer de nouvelles idées, sortir des sentiers battus"],
+ ["S","Être au contact du public tous les jours"],
+ ["E","Animer une équipe, motiver un groupe"],
+ ["C","Vérifier, contrôler, repérer les erreurs"]
+];
+const ECHELLE = ["Pas du tout","Un peu","Plutôt","Tout à fait"];
+const VALEURS = {
+  sens:"Me sentir utile", salaire:"Bien gagner ma vie", securite:"Sécurité de l’emploi", equilibre:"Horaires réguliers",
+  exterieur:"Travailler dehors", creativite:"Créer", autonomie:"Être autonome", contact:"Contact humain", teletravail:"Télétravail possible"
+};
+const DUREES = [[0.5,"Quelques mois au plus"],[1,"Environ 1 an"],[3,"Jusqu’à 3 ans"],[9,"Peu importe, si le métier me plaît"]];
+const SITUATIONS = {
+  collegien:{nom:"Collégien·ne", sub:"Je réfléchis à l’après-3e et aux métiers qui existent.", first:["Faites le test : il n’y a pas de bonne ou de mauvaise réponse, seulement ce qui vous plaît.","Lisez quelques fiches métiers et notez celles qui vous intriguent, même si vous ne savez pas encore pourquoi.","Parlez-en à votre professeur principal et choisissez votre stage de 3e pour aller voir un métier de près."]},
+  lyceen:{nom:"Lycéen·ne", sub:"Je choisis mes spécialités ou je prépare l’après-bac.", first:["Faites le test pour repérer vos centres d’intérêt.","Explorez 5 à 10 fiches métiers et ajoutez vos favoris.","Parlez-en à votre professeur principal ou au psychologue de l’Éducation nationale (Psy-EN) de votre lycée ou du CIO."]},
+  etudiant:{nom:"Étudiant·e", sub:"Je doute de ma filière ou je prépare la suite.", first:["Faites le test, puis comparez vos résultats à votre filière actuelle.","Prenez rendez-vous au service d’orientation de votre établissement (SCUIO, BAIP).","Regardez les passerelles : réorientation via Parcoursup, admissions parallèles, alternance, Mon Master."]},
+  salarie:{nom:"Salarié·e", sub:"Je veux évoluer ou changer de métier.", first:["Faites le test pour clarifier ce que vous cherchez (et ce que vous fuyez).","Prenez un rendez-vous gratuit et confidentiel avec un conseiller en évolution professionnelle (CEP).","Consultez vos droits sur Mon Compte Formation avant de regarder les formations."]},
+  demandeur:{nom:"En recherche d’emploi", sub:"Je veux rebondir, peut-être vers un autre métier.", first:["Faites le test et repérez les métiers qui recrutent dans vos résultats.","Parlez de votre projet à votre conseiller France Travail : il peut prescrire une immersion et mobiliser des aides à la formation.","Testez un métier en conditions réelles avec une immersion professionnelle (PMSMP)."]},
+  independant:{nom:"Indépendant·e", sub:"Je veux faire évoluer ou changer mon activité.", first:["Faites le test pour vérifier ce qui vous anime encore dans votre activité.","Le conseil en évolution professionnelle (CEP) vous est aussi ouvert, gratuitement.","Vérifiez vos droits CPF et ceux de votre fonds d’assurance formation (FAF)."]},
+  autre:{nom:"Autre situation", sub:"Reprise d’activité, pause, décrochage, retour en France…", first:["Faites le test : c’est un bon point de départ quel que soit votre parcours.","Moins de 26 ans : poussez la porte de la Mission locale la plus proche. Sinon, France Travail ou un conseiller CEP.","Envisagez une immersion ou un service civique pour tester un environnement sans engagement long."]}
+};
+// [id, nom, secteur, riasec, niveau, durée (années, ordre de grandeur pour un adulte), valeurs, recrute, description, accès]
+const METIERS = [
+["infirmier","Infirmier·ère","Santé et social","SIR","Bac+3",3,["sens","securite","contact"],1,"Réalise les soins, surveille l’état des patients et coordonne leur prise en charge, à l’hôpital, en clinique, à domicile ou en libéral.","Diplôme d’État infirmier, 3 ans en IFSI. Admission via Parcoursup, ou par la voie de la formation professionnelle continue pour les personnes ayant au moins 3 ans d’activité."],
+["aidesoignant","Aide-soignant·e","Santé et social","SR","Diplôme d’État",1,["sens","securite","contact"],1,"Accompagne les patients dans les gestes du quotidien (toilette, repas, mobilité) et participe aux soins avec l’équipe infirmière.","Diplôme d’État d’aide-soignant (DEAS), environ 1 an en IFAS, accessible sans condition de diplôme sur dossier et entretien. Possible par VAE ou en apprentissage."],
+["aes","Accompagnant·e éducatif et social / aide à domicile","Santé et social","S","Sans diplôme à Diplôme d’État",1,["sens","securite","contact","autonomie"],1,"Aide au quotidien des personnes âgées, malades ou en situation de handicap, à domicile ou en établissement.","Accessible sans diplôme dans l’aide à domicile. Pour se qualifier : DEAES (environ 1 an) ou titre professionnel Assistant de vie aux familles (quelques mois)."],
+["auxpuer","Auxiliaire de puériculture","Santé et social","SR","Diplôme d’État",1,["sens","securite","contact"],0,"Prend soin des nourrissons et des jeunes enfants en maternité, en crèche ou en service pédiatrique.","Diplôme d’État d’auxiliaire de puériculture (DEAP), environ 1 an, sur dossier et entretien."],
+["educspe","Éducateur·rice spécialisé·e","Santé et social","SE","Bac+3",3,["sens","contact","autonomie"],0,"Accompagne des enfants, adolescents ou adultes en difficulté sociale ou en situation de handicap vers plus d’autonomie.","Diplôme d’État d’éducateur spécialisé (DEES), 3 ans, admission via Parcoursup. Accessible aussi par VAE."],
+["kine","Masseur·se-kinésithérapeute","Santé et social","SIR","Bac+5",5,["sens","salaire","autonomie","contact"],0,"Rééduque par le mouvement et les techniques manuelles, après une blessure, une opération ou une maladie.","Une première année universitaire (PASS, L.AS, STAPS…) puis 4 ans en institut de formation (IFMK), jusqu’au diplôme d’État."],
+["psy","Psychologue","Santé et social","SI","Bac+5",5,["sens","contact","autonomie"],0,"Écoute, évalue et accompagne des personnes en souffrance ou en questionnement, en établissement, en entreprise ou en libéral.","Licence puis master de psychologie avec stage professionnel. Le titre de psychologue est protégé par la loi."],
+["ambulancier","Ambulancier·ère","Santé et social","SR","Diplôme d’État",0.5,["sens","contact","securite"],0,"Transporte et surveille des patients, assure les premiers gestes et le lien avec les équipes de soins.","Diplôme d’État d’ambulancier, quelques mois de formation en institut. Permis B hors période probatoire exigé."],
+["secmed","Secrétaire médical·e","Santé et social","CS","Bac",1,["equilibre","contact","securite"],0,"Accueille les patients, gère les rendez-vous, les dossiers médicaux et les comptes rendus.","Titre professionnel Secrétaire assistant médico-administratif (moins d’un an), ou bac ST2S / formation de secrétariat complétée."],
+["prepapharma","Préparateur·rice en pharmacie","Santé et social","CSI","Bac+2",2,["securite","contact","equilibre"],0,"Délivre les médicaments sous le contrôle du pharmacien, conseille les clients, gère les stocks.","DEUST Préparateur/technicien en pharmacie (bac+2), le plus souvent en alternance."],
+["dev","Développeur·se web","Numérique","IAC","Bac+2 à Bac+5",1,["salaire","teletravail","creativite","autonomie"],0,"Conçoit et programme des sites et des applications, corrige les bugs, fait évoluer les fonctionnalités.","BTS SIO, BUT Informatique, écoles ou masters. En reconversion : titre professionnel Développeur web et web mobile (niveau bac+2), en un an environ."],
+["support","Technicien·ne support informatique","Numérique","RIC","Bac à Bac+2",1,["securite","contact","equilibre"],0,"Installe, dépanne et maintient les postes de travail et le réseau, assiste les utilisateurs.","Titre professionnel Technicien d’assistance en informatique, bac pro CIEL ou BTS SIO."],
+["data","Data analyst","Numérique","IC","Bac+3 à Bac+5",2,["salaire","teletravail","autonomie"],0,"Collecte, nettoie et fait parler les données pour éclairer les décisions d’une organisation.","BUT Science des données, licence ou master en statistiques ou informatique. Des formations certifiantes existent pour les profils déjà à l’aise avec les chiffres."],
+["cyber","Analyste en cybersécurité","Numérique","IC","Bac+3 à Bac+5",3,["salaire","securite","teletravail"],0,"Surveille les systèmes d’information, détecte les attaques et renforce les protections.","Licence professionnelle, master ou école d’ingénieurs avec spécialisation cybersécurité. Le label SecNumedu de l’ANSSI aide à repérer les formations reconnues."],
+["ux","UX/UI designer","Numérique","AIS","Bac+3 à Bac+5",2,["creativite","teletravail","salaire"],0,"Conçoit des interfaces simples et agréables en partant des besoins réels des utilisateurs.","DN MADE numérique, école de design ou master. Formations certifiantes possibles en reconversion, avec un portfolio solide."],
+["cdp","Chef·fe de projet digital","Numérique","ECI","Bac+3 à Bac+5",2,["salaire","teletravail","autonomie"],0,"Pilote la création d’un site, d’une application ou d’un service en ligne : besoins, planning, budget, équipe.","École de commerce, master ou école du numérique. Souvent une évolution après une première expérience technique, marketing ou métier."],
+["maintenance","Technicien·ne de maintenance industrielle","Industrie et énergie","RI","Bac à Bac+2",2,["securite","salaire"],0,"Entretient, diagnostique et dépanne les machines d’une usine pour éviter les arrêts de production.","Bac pro MSPC, BTS Maintenance des systèmes, BUT GIM, ou titre professionnel Technicien de maintenance industrielle."],
+["soudeur","Soudeur·se / chaudronnier·ère","Industrie et énergie","R","CAP",1,["securite","salaire"],1,"Assemble des pièces métalliques par soudage, d’après des plans, en atelier ou sur chantier.","CAP Réalisations industrielles en chaudronnerie ou soudage, ou titre professionnel Soudeur, complétés par des qualifications de soudage."],
+["enr","Installateur·rice en énergies renouvelables","Industrie et énergie","RI","CAP à Bac+2",1,["sens","exterieur","securite"],0,"Pose et met en service des panneaux solaires, des pompes à chaleur ou des systèmes de chauffage performants.","Formation de base en électricité ou en génie climatique (CAP, bac pro, titre professionnel) complétée par une spécialisation solaire ou pompe à chaleur."],
+["ingenieur","Ingénieur·e","Industrie et énergie","IRE","Bac+5",5,["salaire","securite","autonomie"],0,"Conçoit, améliore ou pilote des produits, des procédés ou des infrastructures dans tous les secteurs techniques.","École d’ingénieurs en 5 ans après le bac, ou 3 ans après une prépa, un BUT ou une licence. Accessible en alternance et en formation continue."],
+["rse","Chargé·e de mission transition écologique / RSE","Agriculture et environnement","IES","Bac+5",2,["sens","autonomie","teletravail"],0,"Aide une entreprise ou une collectivité à réduire son impact environnemental et social : diagnostic, plan d’action, suivi.","Master ou école (environnement, développement durable, gestion). Souvent une spécialisation après une première expérience."],
+["paysagiste","Jardinier·ère paysagiste","Agriculture et environnement","RA","CAP à Bac+2",1,["exterieur","creativite","autonomie"],0,"Crée et entretient jardins, parcs et espaces verts : plantations, taille, maçonnerie paysagère.","CAP agricole Jardinier paysagiste, bac pro ou BTSA Aménagements paysagers. Très ouvert aux adultes en reconversion."],
+["maraicher","Maraîcher·ère / agriculteur·rice","Agriculture et environnement","RE","Bac",1,["exterieur","sens","autonomie"],1,"Cultive et vend des légumes ou conduit une exploitation : production, gestion, commercialisation.","Le BPREA (brevet professionnel responsable d’entreprise agricole), en un an environ, donne la capacité agricole utile pour s’installer."],
+["proprete","Agent·e de propreté","Bâtiment","RC","Sans diplôme à CAP",0.5,["securite","autonomie"],1,"Nettoie et entretient des bureaux, commerces, écoles ou hôpitaux, souvent en horaires décalés.","Accessible sans diplôme. CAP Agent de propreté et d’hygiène ou titre professionnel pour évoluer vers chef d’équipe."],
+["couvreur","Couvreur·se / charpentier·ère","Bâtiment","R","CAP",1,["exterieur","securite","autonomie"],1,"Construit et répare les charpentes et les toitures, pour mettre les bâtiments hors d’eau.","CAP Couvreur ou CAP Charpentier bois, puis brevet professionnel. Titres professionnels accessibles aux adultes."],
+["macon","Maçon·ne","Bâtiment","R","CAP",1,["exterieur","securite"],1,"Monte les fondations, les murs et les dalles d’un bâtiment, en neuf ou en rénovation.","CAP Maçon ou titre professionnel Maçon, en un an environ pour un adulte."],
+["electricien","Électricien·ne","Bâtiment","RC","CAP",1,["securite","autonomie","salaire"],0,"Installe et met en sécurité les réseaux électriques des logements, bureaux et bâtiments industriels.","CAP Électricien, bac pro MELEC ou titre professionnel Électricien d’équipement du bâtiment (moins d’un an)."],
+["plombier","Plombier·ère chauffagiste","Bâtiment","R","CAP",1,["securite","autonomie","salaire"],0,"Installe et dépanne les réseaux d’eau, les sanitaires et les systèmes de chauffage.","CAP Monteur en installations sanitaires ou thermiques, ou titre professionnel Installateur en thermique et sanitaire."],
+["menuisier","Menuisier·ère","Bâtiment","RA","CAP",1,["creativite","autonomie"],0,"Fabrique et pose portes, fenêtres, escaliers, agencements et meubles, en bois ou autres matériaux.","CAP Menuisier fabricant ou installateur, puis brevet professionnel. Titres professionnels accessibles aux adultes."],
+["conducteurtravaux","Chef·fe de chantier / conducteur·rice de travaux","Bâtiment","ERC","Bac+2 à Bac+5",2,["salaire","securite","exterieur"],0,"Organise un chantier de A à Z : équipes, délais, sécurité, budget, relation avec le client.","BTS Bâtiment ou Travaux publics, BUT Génie civil, école d’ingénieurs. Accessible aussi par promotion interne après une expérience de terrain."],
+["comptable","Comptable","Commerce et gestion","CI","Bac+2 à Bac+3",2,["securite","equilibre","teletravail"],0,"Enregistre les opérations financières, établit les déclarations et les comptes d’une entreprise.","BTS Comptabilité et gestion, BUT GEA, DCG (bac+3), ou titre professionnel Gestionnaire comptable et fiscal."],
+["paie","Gestionnaire de paie","Commerce et gestion","C","Bac+2",1,["securite","equilibre","teletravail"],0,"Prépare les bulletins de salaire, les déclarations sociales et répond aux questions des salariés.","Titre professionnel Gestionnaire de paie (moins d’un an), très prisé en reconversion, ou licence professionnelle."],
+["assistant","Assistant·e de direction / de gestion","Commerce et gestion","CS","Bac+2",1,["equilibre","securite","contact"],0,"Organise l’activité d’un dirigeant ou d’une équipe : agendas, dossiers, déplacements, suivi administratif.","BTS Support à l’action managériale, BTS Gestion de la PME, ou titre professionnel Assistant de direction."],
+["commercial","Commercial·e","Commerce et gestion","ES","Bac+2",1,["salaire","autonomie","contact"],0,"Prospecte, négocie et fidélise des clients pour vendre des produits ou des services.","BTS NDRC, BUT Techniques de commercialisation, titre professionnel Négociateur technico-commercial. Le tempérament compte autant que le diplôme."],
+["vendeur","Conseiller·ère de vente","Commerce et gestion","ES","CAP à Bac",0.5,["contact"],0,"Accueille, conseille et encaisse les clients en magasin, met en valeur les produits.","Accessible sans diplôme. CAP Équipier polyvalent du commerce, bac pro Métiers du commerce ou titre professionnel Conseiller de vente."],
+["rh","Chargé·e de recrutement / ressources humaines","Commerce et gestion","SEC","Bac+3 à Bac+5",2,["contact","teletravail","sens"],0,"Définit les besoins, cherche et rencontre les candidats, accompagne les salariés dans leur parcours.","Licence professionnelle ou master en ressources humaines, école de commerce. Titres professionnels pour les fonctions d’assistant RH."],
+["immo","Négociateur·rice immobilier","Commerce et gestion","ES","Bac+2",1,["salaire","autonomie","contact"],0,"Estime, fait visiter et vend ou loue des biens, en accompagnant vendeurs et acheteurs.","BTS Professions immobilières. Le métier s’exerce aussi comme agent commercial indépendant, après une formation courte."],
+["createur","Créateur·rice d’entreprise","Commerce et gestion","E","Sans diplôme",0.5,["autonomie","creativite","salaire"],0,"Lance et développe sa propre activité : offre, clients, gestion, parfois une équipe.","Aucun diplôme général requis (certaines activités sont réglementées). Des réseaux accompagnent gratuitement : CCI, CMA, BGE, Initiative France, France Travail."],
+["cuisinier","Cuisinier·ère","Hôtellerie, restauration, alimentation","RA","CAP",1,["creativite","securite"],1,"Prépare les plats, de la mise en place au dressage, dans le respect des règles d’hygiène.","CAP Cuisine ou titre professionnel Cuisinier, en un an environ pour un adulte. Beaucoup d’apprentissage sur le terrain."],
+["serveur","Serveur·se","Hôtellerie, restauration, alimentation","SE","Sans diplôme à CAP",0.5,["contact"],1,"Accueille les clients, prend les commandes, sert et encaisse, en restaurant, café ou hôtel.","Accessible sans diplôme. CAP Commercialisation et services en hôtel-café-restaurant pour se qualifier."],
+["boulanger","Boulanger·ère","Hôtellerie, restauration, alimentation","RE","CAP",1,["autonomie","creativite","securite"],0,"Fabrique pains et viennoiseries, du pétrissage à la cuisson, souvent très tôt le matin.","CAP Boulanger, réalisable en un an pour un adulte. Reconversion fréquente, avec l’ouverture de sa boulangerie en ligne de mire."],
+["routier","Conducteur·rice routier","Transport et logistique","R","Permis + formation",0.5,["autonomie","securite"],0,"Transporte des marchandises en camion, sur de courtes ou longues distances, et veille à la livraison.","Permis C ou CE et formation initiale obligatoire (FIMO), souvent réunis dans un titre professionnel de conducteur du transport routier (quelques mois)."],
+["cariste","Cariste / préparateur·rice de commandes","Transport et logistique","RC","Sans diplôme à CAP",0.5,["securite","equilibre"],0,"Déplace, stocke et prépare les marchandises en entrepôt, à l’aide de chariots élévateurs.","Accessible rapidement avec un CACES (certificat de conduite d’engins) ou un titre professionnel de la logistique."],
+["mecanicien","Mécanicien·ne automobile","Transport et logistique","RI","CAP",1,["securite","autonomie"],1,"Entretient, diagnostique et répare les véhicules, de plus en plus électroniques et électriques.","CAP ou bac pro Maintenance des véhicules, ou titre professionnel Mécanicien de maintenance automobile."],
+["graphiste","Graphiste","Arts et communication","AR","Bac+2 à Bac+3",2,["creativite","autonomie","teletravail"],0,"Crée des identités visuelles, affiches, mises en page et supports numériques pour des clients.","DN MADE (bac+3), BTS ou école d’art. Le portfolio compte autant que le diplôme. Marché concurrentiel, souvent en indépendant."],
+["com","Chargé·e de communication","Arts et communication","AES","Bac+3 à Bac+5",2,["creativite","teletravail","contact"],0,"Fait connaître une organisation : contenus, réseaux sociaux, événements, relations presse.","BUT Information-communication, licence professionnelle ou master, école de communication."],
+["journaliste","Journaliste","Arts et communication","AIS","Bac+3 à Bac+5",2,["sens","creativite","autonomie"],0,"Cherche, vérifie et raconte l’information pour la presse écrite, la radio, la télévision ou le web.","Écoles de journalisme reconnues par la profession, masters, ou entrée par la pige après d’autres études. Secteur sélectif."],
+["coiffeur","Coiffeur·se","Arts et communication","ASE","CAP",1,["creativite","contact","autonomie"],0,"Coupe, coiffe, colore et conseille les clients, en salon ou à domicile.","CAP Métiers de la coiffure, réalisable en un an pour un adulte. Le brevet professionnel permet d’ouvrir son salon."],
+["profecoles","Professeur·e des écoles","Éducation et animation","SA","Concours",3,["sens","securite","contact"],0,"Enseigne toutes les matières à une classe de maternelle ou d’élémentaire et suit la progression de chaque élève.","Sur concours (CRPE). Les modalités de recrutement et de formation sont en cours de réforme : consultez devenirenseignant.gouv.fr."],
+["cip","Conseiller·ère en insertion professionnelle","Éducation et animation","SE","Bac+2",1,["sens","contact"],0,"Accompagne des personnes vers l’emploi ou la formation : bilan, projet, mise en relation avec les entreprises.","Titre professionnel Conseiller en insertion professionnelle (niveau bac+2), très accessible en reconversion après une première carrière."],
+["animateur","Animateur·rice socioculturel","Éducation et animation","SA","Bac",1,["sens","creativite","contact"],0,"Conçoit et anime des activités éducatives, culturelles ou sportives pour des enfants, des jeunes ou des adultes.","BPJEPS (niveau bac) pour en faire son métier. Le BAFA permet d’encadrer à titre occasionnel."]
+];
+// [id, nom, pour (situations), pour qui (texte), c’est quoi, à savoir, libellé lien, url]
+const AIDES = [
+["cep","Conseil en évolution professionnelle (CEP)",["salarie","demandeur","independant","autre","etudiant"],"Toute personne active ou en recherche d’emploi","Des entretiens gratuits et confidentiels avec un conseiller pour faire le point, construire un projet et trouver les financements.","C’est la première porte à pousser. Selon votre situation : France Travail (demandeurs d’emploi), Apec (cadres), Cap emploi (handicap), Mission locale (moins de 26 ans) ou Avenir Actifs (salariés du privé et indépendants).","mon-cep.org","https://mon-cep.org/"],
+["cpf","Compte personnel de formation (CPF)",["salarie","demandeur","independant","autre"],"Toute personne dès son entrée dans la vie active","Un compte en euros, alimenté chaque année travaillée, pour payer une formation certifiante, un bilan de compétences, une VAE ou le permis.","500 € par an (plafond 5 000 €), ou 800 € par an (plafond 8 000 €) pour les salariés peu qualifiés et les travailleurs handicapés. Une participation de 150 € par formation est demandée depuis le 2 avril 2026, sauf pour les demandeurs d’emploi notamment. Ne répondez jamais à un SMS ou un appel au sujet de votre CPF.","moncompteformation.gouv.fr","https://www.moncompteformation.gouv.fr/"],
+["bilan","Bilan de compétences",["salarie","demandeur","independant","autre"],"Actifs qui veulent faire le point","Un accompagnement de plusieurs semaines avec un professionnel pour analyser vos compétences, vos motivations et définir un projet réaliste.","24 heures au maximum, en trois phases, avec une synthèse qui vous appartient. Finançable avec le CPF (prise en charge plafonnée à 1 600 €). Comparez deux ou trois prestataires avant de choisir.","Fiche Service-Public","https://www.service-public.gouv.fr/particuliers/vosdroits/F3087"],
+["vae","Validation des acquis de l’expérience (VAE)",["salarie","demandeur","independant","autre"],"Toute personne ayant une expérience en lien avec un diplôme","Obtenir tout ou partie d’un diplôme ou d’un titre grâce à son expérience, sans retourner en formation longue.","L’expérience bénévole ou syndicale compte aussi. France VAE annonce plus de 2 000 certifications accessibles, 8 mois de parcours en moyenne et plus de 87 % de réussite.","vae.gouv.fr","https://vae.gouv.fr/"],
+["ptp","Projet de transition professionnelle (PTP)",["salarie"],"Salariés en CDI (2 ans d’activité salariée dont 1 an dans l’entreprise) ou en CDD sous conditions","Suivre une formation certifiante longue pour changer de métier, en gardant son contrat et une rémunération pendant la formation.","Rémunération maintenue à 100 % jusqu’à 2 Smic, et droit de retrouver son poste. Le dossier se dépose auprès de l’association Transitions Pro de votre région ; prévenez votre employeur 60 à 120 jours avant.","Fiche Service-Public","https://www.service-public.gouv.fr/particuliers/vosdroits/F14018"],
+["demission","Démission pour reconversion",["salarie"],"Salariés en CDI du privé ayant travaillé 1 300 jours sur les 60 derniers mois","Démissionner pour un projet de reconversion ou de création d’entreprise tout en ayant droit à l’allocation chômage.","Ne démissionnez surtout pas avant : le CEP est obligatoire, puis le projet doit être validé par la commission Transitions Pro. Numéro gratuit : 0 801 01 03 02.","demission-reconversion.gouv.fr","https://demission-reconversion.gouv.fr/"],
+["periode","Période de reconversion",["salarie"],"Salariés, à la demande ou avec l’accord de l’employeur","Se former à un autre métier en restant salarié : 150 à 450 heures de formation sur 12 mois au plus, financées par l’opérateur de compétences de l’entreprise.","Elle remplace la Pro-A, qui ne peut plus être conclue depuis le 1er janvier 2026. À évoquer avec votre employeur ou vos ressources humaines.","Fiche Service-Public","https://www.service-public.gouv.fr/particuliers/vosdroits/F13516"],
+["immersion","Immersion professionnelle (PMSMP)",["demandeur","salarie","autre","etudiant"],"Personnes accompagnées par France Travail, une Mission locale, Cap emploi…","Passer d’un jour à un mois dans une entreprise pour découvrir un métier en conditions réelles, sous convention, en conservant ses allocations.","C’est le meilleur moyen de vérifier une idée avant de s’engager dans une formation.","Immersion Facilitée","https://immersion-facile.beta.gouv.fr/"],
+["ft","France Travail et aides à la formation",["demandeur","autre"],"Demandeurs d’emploi","Accompagnement, ateliers et financement de formations. L’aide individuelle à la formation (AIF) peut couvrir tout ou partie du coût quand la formation est validée dans votre projet et que les autres financements ne suffisent pas.","Les Régions financent aussi de nombreuses formations gratuites pour les demandeurs d’emploi.","francetravail.fr","https://www.francetravail.fr/"],
+["alternance","Alternance : apprentissage et professionnalisation",["lyceen","etudiant","demandeur","autre","salarie"],"De 16 à 29 ans pour l’apprentissage, sans limite d’âge dans certains cas","Préparer un diplôme en étant salarié d’une entreprise : formation gratuite pour l’alternant et salaire chaque mois.","En apprentissage, le salaire minimum va de 27 % à 100 % du Smic selon l’âge et l’année. Pas de limite d’âge pour les travailleurs handicapés ou les créateurs d’entreprise. Les offres sont réunies sur La bonne alternance.","La bonne alternance","https://labonnealternance.apprentissage.beta.gouv.fr/"],
+["apres3e","Après la 3e : choisir sa voie",["collegien"],"Élèves de 3e et leurs familles","Trois chemins après le collège : la seconde générale et technologique, la seconde professionnelle (bac pro en 3 ans) ou le CAP (en 2 ans), au lycée ou en apprentissage.","Aucune voie n’enferme : des passerelles existent. Les vœux d’affectation se saisissent au printemps dans Scolarité-Services (en 2026 : du 4 au 26 mai, résultats à partir du 30 juin ; les dates changent chaque année).","Calendrier sur Onisep","https://www.onisep.fr/orientation/le-college/calendrier-de-l-orientation-apres-la-classe-de-3"],
+["stages","Stages d’observation",["collegien","lyceen"],"Élèves de 3e et de seconde","Quelques jours en entreprise, en association ou dans une administration pour voir un métier de l’intérieur et poser ses questions aux professionnels.","En seconde générale et technologique, le stage dure deux semaines en juin (du 15 au 26 juin en 2026). Choisissez un lieu qui vous intrigue plutôt que le plus pratique, et préparez vos questions : vous en trouverez dans « Mon plan ».","1élève1stage","https://1eleve1stage.education.gouv.fr/"],
+["bourses","Bourses et vie étudiante",["lyceen","etudiant"],"Futurs étudiants et étudiants","Bourse sur critères sociaux, logement en résidence universitaire, restauration : tout passe par une seule demande, le dossier social étudiant (DSE).","En 2026-2027, la bourse va de 1 454 € à 6 335 € par an selon l’échelon. La demande se fait chaque année sur messervices.etudiant.gouv.fr, de début mars au 31 mai, sans attendre les réponses de Parcoursup.","Montants sur etudiant.gouv.fr","https://www.etudiant.gouv.fr/bourse-sur-criteres-sociaux-quels-montants-2986"],
+["reorient","Se réorienter en cours d’études",["etudiant"],"Étudiants qui doutent de leur filière","Changer de licence, rejoindre un BTS ou un BUT, intégrer une école à rentrée décalée, passer en alternance ou candidater à nouveau sur Parcoursup.","Pour une réorientation dès le second semestre, les dossiers se déposent souvent de mi-novembre à mi-décembre. Contactez vite le service d’orientation de votre établissement.","Guide Onisep","https://www.onisep.fr/formation/apres-le-bac-les-etudes-superieures/savoir-rebondir-se-reorienter"],
+["parcoursup","Parcoursup",["lyceen","etudiant"],"Lycéens, étudiants en réorientation, reprise d’études","La plateforme nationale pour candidater en première année d’études supérieures : licences, BUT, BTS, écoles, IFSI…","En 2026, 91,4 % des lycéens candidats ont reçu au moins une proposition, et 206 000 étudiants en réorientation ont candidaté. Calendrier 2027 : vœux du 18 janvier au 11 mars, dossier à finaliser avant le 1er avril, réponses à partir du 1er juin.","parcoursup.gouv.fr","https://www.parcoursup.gouv.fr/"],
+["monmaster","Mon Master",["etudiant"],"Étudiants en licence ou titulaires d’un bac+3","La plateforme nationale pour consulter l’offre et candidater en première année de master.","Comparez les capacités d’accueil et les taux d’insertion affichés avant de formuler vos candidatures.","monmaster.gouv.fr","https://www.monmaster.gouv.fr/"],
+["onisep","Onisep et psychologues de l’Éducation nationale",["collegien","lyceen","etudiant"],"Collégiens, lycéens, étudiants et leurs familles","Des fiches métiers et formations de référence, et des entretiens gratuits avec un Psy-EN au lycée ou dans un centre d’information et d’orientation (CIO).","Les CIO reçoivent aussi pendant les vacances scolaires, y compris les jeunes sortis du système scolaire.","onisep.fr","https://www.onisep.fr/"],
+["mlocale","Missions locales",["autre","demandeur","lyceen","etudiant"],"Jeunes de 16 à 25 ans sortis du système scolaire","Un accompagnement global : orientation, formation, emploi, mais aussi logement, santé, mobilité.","Sans rendez-vous compliqué : il suffit de contacter la Mission locale de votre commune.","unml.info","https://www.unml.info/"],
+["scivique","Service civique",["lyceen","etudiant","autre","demandeur"],"Jeunes de 16 à 25 ans (jusqu’à 30 ans en situation de handicap)","Une mission d’intérêt général de 6 à 12 mois, indemnisée, sans condition de diplôme.","Au barème 2026 : 558,17 € brut par mois versés par l’État, plus 114,85 € par l’organisme d’accueil. Idéal pour une année de pause utile : on y teste un secteur et on y gagne en confiance.","service-civique.gouv.fr","https://www.service-civique.gouv.fr/"],
+["apec","Apec",["salarie","demandeur","etudiant"],"Cadres et jeunes diplômés à partir de bac+3","Conseil gratuit sur l’évolution de carrière, la reconversion et la recherche d’emploi, plus des études sur le marché des cadres.","L’Apec est l’opérateur du CEP pour les cadres.","apec.fr","https://www.apec.fr/"],
+["creation","Aides à la création d’entreprise",["demandeur","salarie","independant","autre"],"Porteurs de projet","Accompagnement gratuit par des réseaux spécialisés et aides financières possibles, notamment pour les demandeurs d’emploi.","Le site officiel de Bpifrance Création détaille les étapes, les statuts et les aides.","bpifrance-creation.fr","https://bpifrance-creation.fr/"]
+];
+const MYTHS = [
+["« À mon âge, il est trop tard pour changer. »","La VAE, le CPF et le conseil en évolution professionnelle n’ont pas de limite d’âge avant la retraite. Une première carrière apporte de la maturité, des compétences transférables et un réseau : beaucoup de métiers du soin, de l’artisanat, de l’enseignement ou du conseil accueillent volontiers des profils expérimentés."],
+["« Il faut savoir ce qu’on veut faire dès le lycée. »","Un choix d’orientation n’est pas un contrat à vie. Les passerelles existent à chaque étage : réorientation en cours de première année, admissions parallèles, alternance, reprise d’études. L’objectif à 17 ans est de choisir une première direction qui vous intéresse, pas un métier pour quarante ans."],
+["« Se reconvertir, c’est repartir de zéro. »","Vos compétences vous suivent : organisation, relation client, gestion d’équipe, rigueur. La VAE peut les transformer en diplôme, et de nombreux titres professionnels se préparent en moins d’un an pour un adulte."],
+["« Une formation, je n’en ai pas les moyens. »","Il existe des financements pour presque toutes les situations : CPF, projet de transition professionnelle avec maintien de la rémunération, formations financées par les Régions et France Travail, alternance rémunérée. Un conseiller CEP vous aide gratuitement à monter le plan de financement."],
+["« La voie professionnelle, c’est pour ceux qui n’ont pas le choix. »","Le CAP et le bac pro mènent à des métiers qualifiés, dont beaucoup figurent parmi les plus difficiles à pourvoir pour les employeurs. On peut ensuite poursuivre en BTS, et l’apprentissage permet d’être payé pendant sa formation. C’est un choix à part entière."],
+["« Un test va me dire quel métier faire. »","Non, et celui de ce site non plus. Un test ouvre des pistes et met des mots sur ce qui vous attire. Ce sont les rencontres avec des professionnels et les immersions sur le terrain qui confirment ou non une idée."],
+["« Je n’ai aucune passion, donc aucune vocation. »","La plupart des gens n’ont pas de vocation. L’intérêt pour un métier se construit souvent en le pratiquant. Cherchez des activités qui vous conviennent suffisamment, dans des conditions de travail qui vous vont : c’est déjà beaucoup."]
+];
+// Chiffres sourcés : remplis à partir du fil de recherche. [valeur, texte, source, url]
+const FACTS = [
+["2,28 M","de projets de recrutement annoncés par les employeurs pour 2026.","France Travail, enquête BMO 2026","https://statistiques.francetravail.org/bmo/"],
+["43,8 %","de ces recrutements sont jugés difficiles par les employeurs : dans bien des métiers, ce sont eux qui cherchent.","France Travail, enquête BMO 2026","https://statistiques.francetravail.org/bmo/"],
+["47 %","des actifs disent envisager une reconversion. Se poser la question est devenu banal.","Baromètre Centre Inffo / CSA, 2025","https://www.centre-inffo.fr/"],
+["206 000","étudiants en réorientation ont candidaté sur Parcoursup en 2026, plus 122 000 personnes non scolarisées.","Ministère de l’Enseignement supérieur, bilan Parcoursup 2026","https://www.parcoursup.gouv.fr/"],
+["87 %","de réussite pour les candidats à la VAE, en 8 mois en moyenne.","Chiffres publiés par France VAE","https://vae.gouv.fr/"],
+["92 %","des salariés passés par un projet de transition professionnelle ont concrétisé ou poursuivent leur reconversion six mois après.","Observatoire des transitions professionnelles 2024, cité par France Travail","https://www.francetravail.fr/"]
+];
+// Salaires indicatifs sourcés par id de métier : {id:[texte, source]}
+const ONI="https://www.onisep.fr/ressources/univers-metier/metiers/";
+const SALAIRES_V1 = {
+ dev:["À partir de 2 830 € brut par mois",ONI+"developpeur-developpeuse-informatique"],
+ comptable:["À partir de 2 400 € brut par mois",ONI+"comptable"],
+ profecoles:["À partir de 2 171 € brut par mois",ONI+"professeur-des-ecoles-professeure-des-ecoles"],
+ infirmier:["À partir de 1 890 € brut par mois (fonction publique)",ONI+"infirmier-infirmiere"],
+ aidesoignant:["À partir de 1 867 € brut par mois (fonction publique hospitalière)",ONI+"aide-soignant-aide-soignante"]
+};
+// Enquête BMO 2026 (France Travail) : repères par métier
+const BMO = {
+ aes:"69 500 projets de recrutement d’aides à domicile en 2026 ; 62,3 % jugés difficiles.",
+ aidesoignant:"62 100 projets de recrutement en 2026 ; 56,6 % jugés difficiles.",
+ infirmier:"60,2 % des recrutements d’infirmiers et sages-femmes jugés difficiles en 2026.",
+ serveur:"93 800 projets de recrutement en 2026, dont beaucoup de saisonniers.",
+ cuisinier:"51 600 projets de recrutement en 2026 ; 57,6 % jugés difficiles.",
+ maraicher:"82 000 projets de recrutement d’agriculteurs en 2026, dont beaucoup de saisonniers.",
+ soudeur:"71,3 % des recrutements de soudeurs jugés difficiles en 2026 (77,7 % pour les chaudronniers).",
+ mecanicien:"72,4 % des recrutements de mécaniciens de véhicules jugés difficiles en 2026.",
+ proprete:"80 900 projets de recrutement d’agents d’entretien de locaux en 2026.",
+ couvreur:"79,7 % des recrutements de couvreurs et 74,8 % de ceux de charpentiers jugés difficiles en 2026.",
+ macon:"70,5 % des recrutements de maçons qualifiés jugés difficiles en 2026."
+};
+/* ===== Version 2 : niveaux, mots-clés de CV, chemins d'accès ===== */
+const NIVEAUX = {0:"Sans diplôme",3:"CAP ou BEP (niveau 3)",4:"Bac (niveau 4)",5:"Bac+2 (niveau 5)",6:"Bac+3 (niveau 6)",7:"Bac+5 (niveau 7)",8:"Doctorat (niveau 8)"};
+const TYPES = {ini:"Par les études",alt:"En alternance",rec:"En reconversion",vae:"Par l’expérience (VAE)",dir:"Accès direct"};
+const VAE_TXT = "Avec une expérience en lien direct avec le métier, la validation des acquis permet d’obtenir tout ou partie du diplôme sans repasser par la formation complète.";
+const ALT_TXT = "Les mêmes diplômes se préparent en apprentissage ou en contrat de professionnalisation : formation gratuite et salaire chaque mois.";
+// id : [niveau visé, réglementé (1 = qualification obligatoire pour exercer), qualification clé, mots-clés de CV, chemins [type, texte, durée]]
+const X = {
+infirmier:[6,1,"Diplôme d’État d’infirmier",["infirm","soins","hopital","ehpad","aide-soignant","patient","clinique"],[
+ ["ini","Après le bac, admission en institut de formation en soins infirmiers (IFSI) via Parcoursup. Le diplôme d’État donne le grade de licence.","3 ans"],
+ ["rec","Voie de la formation professionnelle continue : une sélection réservée aux personnes ayant au moins 3 ans d’activité, sur dossier et entretien. Les aides-soignants expérimentés peuvent bénéficier d’un parcours raccourci.","3 ans"],
+ ["alt","L’apprentissage est possible dans certains instituts, le plus souvent à partir de la 2e année.","3 ans"]]],
+aidesoignant:[4,1,"Diplôme d’État d’aide-soignant (DEAS)",["aide-soignant","soins","ehpad","hopital","aide a domicile","auxiliaire de vie","patient","ash "],[
+ ["rec","Entrée en institut de formation d’aides-soignants (IFAS) sans condition de diplôme, sur dossier et entretien.","Environ 1 an"],
+ ["ini","Après un bac pro ASSP ou SAPAT, la formation est allégée : une partie des modules est déjà acquise.","Moins d’un an"],
+ ["alt","Le DEAS se prépare aussi en apprentissage, sur une durée un peu plus longue, avec un salaire.","Environ 18 mois"],
+ ["vae",VAE_TXT+" Fréquent pour les agents de service hospitalier et les aides à domicile.","Environ 8 mois"]]],
+aes:[0,0,"DEAES ou titre professionnel Assistant de vie aux familles",["aide a domicile","auxiliaire de vie","personnes agees","handicap","ehpad","accompagnement","aidant"],[
+ ["dir","L’aide à domicile recrute sans diplôme : on se forme en poste, souvent avec un tutorat.","Immédiat"],
+ ["rec","Titre professionnel Assistant de vie aux familles, ou diplôme d’État d’accompagnant éducatif et social (DEAES) pour travailler aussi en établissement.","De quelques mois à 1 an"],
+ ["alt",ALT_TXT,"1 an"],
+ ["vae",VAE_TXT+" L’expérience d’aidant familial peut être prise en compte.","Environ 8 mois"]]],
+auxpuer:[4,1,"Diplôme d’État d’auxiliaire de puériculture (DEAP)",["petite enfance","creche","enfants","cap aepe","assistante maternelle","puericulture","maternite"],[
+ ["rec","Entrée en institut de formation (IFAP) sans condition de diplôme, sur dossier et entretien.","Environ 1 an"],
+ ["ini","Après un CAP Accompagnant éducatif petite enfance ou un bac pro ASSP, avec des allègements de formation.","Moins d’un an"],
+ ["alt","Le DEAP se prépare aussi en apprentissage.","Environ 18 mois"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+educspe:[6,1,"Diplôme d’État d’éducateur spécialisé (DEES)",["educat","social","protection de l’enfance","handicap","insertion","moniteur","animation","foyer"],[
+ ["ini","Après le bac, admission en école de travail social via Parcoursup, avec de longs stages.","3 ans"],
+ ["alt","Formation possible en apprentissage ou en cours d’emploi, pour les salariés du secteur social.","3 ans"],
+ ["rec","Les moniteurs-éducateurs et accompagnants éducatifs et sociaux obtiennent des allègements de formation.","1 à 3 ans"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+kine:[7,1,"Diplôme d’État de masseur-kinésithérapeute",["kine","reeducation","staps","sport","paramedical","sante"],[
+ ["ini","Une première année universitaire (PASS, L.AS, STAPS ou sciences selon les instituts), puis 4 ans en institut de formation (IFMK).","5 ans"],
+ ["rec","Les titulaires de certains diplômes paramédicaux, médicaux ou de masters peuvent demander une dispense partielle de scolarité. L’admission reste très sélective.","3 à 4 ans"]]],
+psy:[7,1,"Master de psychologie (titre de psychologue)",["psycholog","ecoute","accompagnement","sante mentale","social","clinique"],[
+ ["ini","Licence de psychologie puis master, avec un stage professionnel de 500 heures. L’entrée en master est sélective.","5 ans"],
+ ["rec","Reprise d’études à l’université, parfois à distance. Une validation des acquis professionnels peut permettre d’entrer directement en 2e ou 3e année de licence.","3 à 5 ans"]]],
+ambulancier:[3,1,"Diplôme d’État d’ambulancier",["ambulanc","secours","pompier","brancardier","transport sanitaire","psc1","afgsu"],[
+ ["rec","Formation en institut de formation d’ambulanciers (IFA) après une sélection, avec le permis B hors période probatoire.","Environ 6 mois"],
+ ["dir","Commencer comme auxiliaire ambulancier après une formation courte de 70 heures, puis passer le diplôme d’État.","Quelques semaines"],
+ ["alt","Le diplôme d’État se prépare aussi en apprentissage.","Environ 1 an"]]],
+secmed:[4,0,"Titre professionnel Secrétaire assistant médico-administratif",["secretar","accueil","medical","cabinet","standard","administrati","prise de rendez-vous"],[
+ ["rec","Titre professionnel Secrétaire assistant médico-administratif, accessible sans le bac.","Moins d’un an"],
+ ["ini","Bac ST2S ou bac pro Assistance à la gestion des organisations, complété par une spécialisation médico-sociale.","3 ans après la 3e"],
+ ["alt",ALT_TXT,"1 an"],
+ ["vae",VAE_TXT+" Classique pour les secrétaires déjà en poste dans un cabinet.","Environ 8 mois"]]],
+prepapharma:[5,1,"DEUST Préparateur/technicien en pharmacie",["pharmac","officine","parapharmacie","medicament","vente","conseil"],[
+ ["alt","Le DEUST se prépare le plus souvent en alternance après le bac, avec un contrat dans une officine.","2 ans"],
+ ["rec","Même diplôme en contrat de professionnalisation pour les adultes : il faut d’abord trouver une pharmacie d’accueil.","2 ans"]]],
+dev:[5,0,"Titre professionnel Développeur web et web mobile, BTS SIO ou BUT Informatique",["developp","javascript","python","php","html","sql","java","react","git","programm","informatique"],[
+ ["ini","BTS Services informatiques aux organisations (2 ans), BUT Informatique (3 ans), puis master ou école d’ingénieurs pour aller jusqu’à bac+5.","2 à 5 ans"],
+ ["alt","Très répandue dans le numérique, du BTS au master.","2 à 5 ans"],
+ ["rec","Titre professionnel Développeur web et web mobile (niveau bac+2), en formation intensive. Certaines écoles recrutent sans condition de diplôme.","6 mois à 1 an"],
+ ["dir","Autodidacte : possible avec un portfolio de projets réels, mais le premier emploi est plus difficile à décrocher sans titre.","Variable"]]],
+support:[4,0,"Titre professionnel Technicien d’assistance en informatique",["informatique","support","helpdesk","reseau","windows","depannage","hotline","maintenance informatique"],[
+ ["rec","Titre professionnel Technicien d’assistance en informatique (niveau bac).","Moins d’un an"],
+ ["ini","Bac pro Cybersécurité, informatique et réseaux, électronique (CIEL), puis BTS SIO ou BTS CIEL.","3 à 5 ans après la 3e"],
+ ["alt",ALT_TXT,"1 à 2 ans"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+data:[6,0,"BUT Science des données ou master",["data","sql","python","excel","statisti","analyse","reporting","power bi","tableau de bord"],[
+ ["ini","BUT Science des données (3 ans), ou licence de mathématiques ou d’informatique puis master.","3 à 5 ans"],
+ ["alt","Fréquente en BUT et en master.","3 à 5 ans"],
+ ["rec","Formation certifiante intensive pour les profils déjà à l’aise avec les chiffres (gestion, finance, marketing, sciences).","6 mois à 1 an"]]],
+cyber:[6,0,"Licence professionnelle ou master en cybersécurité",["cyber","securite informatique","reseau","systeme","linux","soc","pentest","informatique"],[
+ ["ini","BUT Réseaux et télécommunications parcours cybersécurité (3 ans), puis master ou école d’ingénieurs.","3 à 5 ans"],
+ ["alt","Voie privilégiée : les entreprises forment volontiers leurs futurs analystes.","3 à 5 ans"],
+ ["rec","Pour les informaticiens en poste (administration systèmes, réseaux) : spécialisation par une formation certifiante.","6 mois à 1 an"]]],
+ux:[6,0,"DN MADE, école de design ou master",["ux","ui","design","figma","ergonomie","maquette","graphi","web"],[
+ ["ini","DN MADE mention numérique (3 ans), école de design ou master en design d’interaction.","3 à 5 ans"],
+ ["rec","Formation certifiante courte, à condition de constituer un portfolio de cas concrets. Souvent une évolution depuis le graphisme, le développement ou le marketing.","6 mois à 1 an"],
+ ["alt","Possible en licence professionnelle et en master.","1 à 2 ans"]]],
+cdp:[6,0,"Master, école de commerce ou du numérique",["chef de projet","gestion de projet","digital","web","marketing","agile","scrum","pilotage"],[
+ ["ini","École de commerce, master en management du numérique ou école spécialisée.","5 ans"],
+ ["dir","Évolution interne : beaucoup de chefs de projet viennent du développement, du design, du marketing ou d’un métier qu’ils connaissent bien.","Après 2 à 5 ans d’expérience"],
+ ["alt","Fréquente en master.","2 ans"]]],
+maintenance:[4,0,"Bac pro MSPC, BTS Maintenance des systèmes ou titre professionnel",["maintenance","mecani","electri","automatisme","industri","depannage","usine","production","hydraulique"],[
+ ["ini","Bac pro Maintenance des systèmes de production connectés, puis BTS Maintenance des systèmes ou BUT Génie industriel et maintenance.","3 à 6 ans après la 3e"],
+ ["alt","Très demandée par les industriels, à tous les niveaux.","2 à 3 ans"],
+ ["rec","Titre professionnel Technicien de maintenance industrielle.","Moins d’un an"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+soudeur:[3,0,"CAP ou titre professionnel Soudeur, avec qualifications de soudage",["soud","chaudronn","metall","tuyaut","atelier","industri","acier"],[
+ ["ini","CAP Réalisations industrielles en chaudronnerie ou soudage après la 3e, puis bac pro Technicien en chaudronnerie industrielle.","2 à 3 ans"],
+ ["rec","Titre professionnel Soudeur, complété par des qualifications selon les procédés.","Quelques mois"],
+ ["alt",ALT_TXT,"1 à 2 ans"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+enr:[3,0,"CAP ou titre professionnel en électricité ou génie climatique, avec spécialisation",["electri","chauffag","plomb","photovolta","pompe a chaleur","climatisation","batiment","installat"],[
+ ["ini","CAP ou bac pro en électricité ou en installations thermiques, puis une mention complémentaire ou un BTS en énergies renouvelables.","2 à 5 ans"],
+ ["rec","Titre professionnel d’installateur, puis formation courte aux équipements solaires ou aux pompes à chaleur.","Moins d’un an"],
+ ["alt",ALT_TXT,"1 à 2 ans"]]],
+ingenieur:[7,0,"Diplôme d’ingénieur",["ingenieur","r&d","conception","bureau d’etudes","technique","projet","industri","scientifi"],[
+ ["ini","École d’ingénieurs en 5 ans après le bac, ou en 3 ans après une classe préparatoire, un BUT ou une licence.","5 ans"],
+ ["alt","De nombreuses écoles proposent le cycle ingénieur en apprentissage après un bac+2.","3 ans"],
+ ["rec","Formation continue pour les techniciens en poste, en cours du soir ou en alternance.","2 à 4 ans"],
+ ["vae",VAE_TXT+" Possible pour les techniciens supérieurs très expérimentés.","Environ 1 an"]]],
+rse:[7,0,"Master ou formation spécialisée en environnement ou RSE",["rse","environnement","developpement durable","qualite","qse","bilan carbone","ecolog","energie"],[
+ ["ini","Master en environnement, développement durable ou management, ou école d’ingénieurs ou de commerce avec spécialisation.","5 ans"],
+ ["rec","Formation spécialisée après une première expérience : on devient souvent référent RSE dans un secteur que l’on connaît déjà.","6 mois à 1 an"]]],
+paysagiste:[3,0,"CAP agricole Jardinier paysagiste",["jardin","paysag","espaces verts","horticult","plantation","elagage","exterieur"],[
+ ["ini","CAP agricole Jardinier paysagiste après la 3e, bac pro Aménagements paysagers, puis BTSA.","2 à 5 ans"],
+ ["rec","CAP agricole ou brevet professionnel en un an pour les adultes, en centre de formation agricole.","Moins d’un an"],
+ ["alt",ALT_TXT,"1 à 2 ans"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+maraicher:[4,0,"BPREA (brevet professionnel responsable d’entreprise agricole)",["agricol","maraich","ferme","elevage","culture","exploitation","saisonnier","woofing"],[
+ ["rec","BPREA en centre de formation agricole : il donne la capacité professionnelle utile pour s’installer avec des aides. Beaucoup testent d’abord l’activité comme salarié ou en espace-test agricole.","Environ 1 an"],
+ ["ini","Bac pro Conduite et gestion de l’entreprise agricole après la 3e, puis BTSA.","3 à 5 ans"],
+ ["dir","Les exploitations embauchent des salariés et des saisonniers sans diplôme.","Immédiat"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+proprete:[0,0,"CAP ou titre professionnel Agent de propreté et d’hygiène (facultatif)",["nettoyage","proprete","entretien","menage","hygiene","agent de service"],[
+ ["dir","Embauche sans diplôme, avec une formation aux produits et aux machines dans l’entreprise.","Immédiat"],
+ ["rec","Titre professionnel Agent de propreté et d’hygiène pour se qualifier et évoluer vers chef d’équipe.","Quelques mois"],
+ ["ini","CAP Agent de propreté et d’hygiène après la 3e.","2 ans"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+couvreur:[3,0,"CAP Couvreur ou CAP Charpentier bois",["couvr","charpent","toiture","zingu","batiment","chantier","bois"],[
+ ["ini","CAP après la 3e, puis brevet professionnel ou bac pro.","2 à 4 ans"],
+ ["alt","La voie la plus courante dans le bâtiment.","2 ans"],
+ ["rec","Titre professionnel Couvreur-zingueur ou Charpentier bois.","Moins d’un an"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+macon:[3,0,"CAP ou titre professionnel Maçon",["macon","gros oeuvre","batiment","chantier","coffrage","renovation"],[
+ ["ini","CAP Maçon après la 3e, puis brevet professionnel.","2 à 4 ans"],
+ ["alt","La voie la plus courante dans le bâtiment.","2 ans"],
+ ["rec","Titre professionnel Maçon.","Moins d’un an"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+electricien:[3,0,"CAP Électricien ou titre professionnel, avec habilitation électrique",["electri","cablage","habilitation","batiment","chantier","domotique","tableau"],[
+ ["ini","CAP Électricien (2 ans) ou bac pro Métiers de l’électricité et de ses environnements connectés (3 ans) après la 3e.","2 à 3 ans"],
+ ["alt","Très répandue, du CAP au BTS.","2 ans"],
+ ["rec","Titre professionnel Électricien d’équipement du bâtiment.","Moins d’un an"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+plombier:[3,0,"CAP Monteur en installations sanitaires ou titre professionnel",["plomb","chauffag","sanitaire","batiment","chantier","depannage","installat"],[
+ ["ini","CAP Monteur en installations sanitaires ou thermiques après la 3e, puis brevet professionnel.","2 à 4 ans"],
+ ["alt","Très répandue chez les artisans.","2 ans"],
+ ["rec","Titre professionnel Installateur en thermique et sanitaire.","Moins d’un an"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+menuisier:[3,0,"CAP Menuisier",["menuis","bois","agencement","ebenist","atelier","pose","bricolage"],[
+ ["ini","CAP Menuisier fabricant ou installateur après la 3e, puis brevet professionnel ou bac pro.","2 à 4 ans"],
+ ["alt","Très répandue chez les artisans.","2 ans"],
+ ["rec","CAP en un an pour les titulaires d’un autre diplôme, ou titre professionnel Menuisier.","Moins d’un an"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+conducteurtravaux:[5,0,"BTS Bâtiment ou Travaux publics, BUT Génie civil",["chantier","batiment","travaux","chef d’equipe","conduite de travaux","genie civil","btp"],[
+ ["ini","BTS Bâtiment ou Travaux publics (2 ans), BUT Génie civil (3 ans), licence professionnelle ou école d’ingénieurs.","2 à 5 ans"],
+ ["alt","Très demandée par les entreprises du BTP.","2 à 3 ans"],
+ ["dir","Promotion interne : ouvrier qualifié, chef d’équipe, puis chef de chantier.","Après plusieurs années de chantier"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+comptable:[5,0,"BTS Comptabilité et gestion, DCG ou titre professionnel",["comptab","facturation","bilan","tresorerie","tva","sage","gestion","paie"],[
+ ["ini","BTS Comptabilité et gestion (2 ans), BUT Gestion des entreprises et des administrations (3 ans) ou diplôme de comptabilité et de gestion (DCG, bac+3).","2 à 3 ans"],
+ ["alt","Très répandue en cabinet comptable.","2 à 3 ans"],
+ ["rec","Titre professionnel Gestionnaire comptable et fiscal (niveau bac+2), ou Comptable assistant (niveau bac) pour commencer.","Moins d’un an"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+paie:[5,0,"Titre professionnel Gestionnaire de paie",["paie","ressources humaines","rh","comptab","dsn","administration du personnel","silae"],[
+ ["rec","Titre professionnel Gestionnaire de paie (niveau bac+2), très suivi en reconversion.","Moins d’un an"],
+ ["ini","BTS Comptabilité et gestion ou BUT, puis licence professionnelle en paie.","3 ans"],
+ ["alt",ALT_TXT,"1 an"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+assistant:[5,0,"BTS Support à l’action managériale ou titre professionnel",["assistant","secretar","administrati","agenda","accueil","bureautique","office","gestion"],[
+ ["ini","BTS Support à l’action managériale ou BTS Gestion de la PME après le bac.","2 ans"],
+ ["rec","Titre professionnel Assistant de direction ou Secrétaire assistant.","Moins d’un an"],
+ ["alt",ALT_TXT,"1 à 2 ans"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+commercial:[5,0,"BTS NDRC, BUT Techniques de commercialisation ou titre professionnel",["commercial","vente","prospection","negociation","client","chiffre d’affaires","b2b","portefeuille"],[
+ ["ini","BTS Négociation et digitalisation de la relation client (2 ans) ou BUT Techniques de commercialisation (3 ans).","2 à 3 ans"],
+ ["alt","Très répandue : beaucoup d’entreprises recrutent leurs commerciaux par cette voie.","2 ans"],
+ ["rec","Titre professionnel Négociateur technico-commercial, apprécié quand on connaît déjà un secteur technique.","Moins d’un an"],
+ ["dir","Des entreprises embauchent sur le tempérament et forment en interne.","Immédiat"]]],
+vendeur:[0,0,"CAP Équipier polyvalent du commerce ou titre professionnel (facultatif)",["vente","vendeu","magasin","caisse","client","commerce","mise en rayon"],[
+ ["dir","Embauche sans diplôme, formation en magasin.","Immédiat"],
+ ["ini","CAP Équipier polyvalent du commerce (2 ans) ou bac pro Métiers du commerce et de la vente (3 ans) après la 3e.","2 à 3 ans"],
+ ["rec","Titre professionnel Conseiller de vente.","Quelques mois"],
+ ["alt",ALT_TXT,"1 à 2 ans"]]],
+rh:[6,0,"Licence professionnelle ou master en ressources humaines",["ressources humaines","rh","recrutement","formation","paie","management","entretien"],[
+ ["ini","Licence puis master en ressources humaines, ou école de commerce.","3 à 5 ans"],
+ ["alt","Fréquente en licence professionnelle et en master.","1 à 2 ans"],
+ ["rec","Titre professionnel Assistant ressources humaines (niveau bac+2) pour entrer dans la fonction, puis évolution.","Moins d’un an"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+immo:[5,0,"BTS Professions immobilières",["immobili","vente","negociation","transaction","client","gestion locative","commercial"],[
+ ["ini","BTS Professions immobilières après le bac, puis licence professionnelle.","2 à 3 ans"],
+ ["dir","Agent commercial indépendant rattaché à un réseau, après une formation courte assurée par ce réseau. Revenus à la commission, donc irréguliers au début.","Quelques semaines"],
+ ["alt",ALT_TXT,"2 ans"]]],
+createur:[0,0,"Aucune (certaines activités sont réglementées)",["entrepreneur","auto-entrepreneur","gerant","creation d’entreprise","independant","freelance","micro-entreprise"],[
+ ["dir","Créer une micro-entreprise pour tester son idée, parfois en parallèle d’un emploi.","Quelques semaines"],
+ ["rec","Se faire accompagner par un réseau spécialisé : étude de marché, prévisionnel, statut, financement.","3 à 12 mois"],
+ ["dir","Reprendre une entreprise existante : clients et outil de travail sont déjà là.","6 à 18 mois"]]],
+cuisinier:[3,0,"CAP Cuisine ou titre professionnel Cuisinier",["cuisin","restaura","commis","traiteur","hotellerie","haccp","patisser"],[
+ ["ini","CAP Cuisine (2 ans) ou bac pro Cuisine (3 ans) après la 3e.","2 à 3 ans"],
+ ["alt","La voie classique du métier.","2 ans"],
+ ["rec","CAP Cuisine en un an ou titre professionnel Cuisinier.","Moins d’un an"],
+ ["dir","Débuter comme commis ou plongeur et apprendre en brigade.","Immédiat"]]],
+serveur:[0,0,"CAP Commercialisation et services en hôtel-café-restaurant (facultatif)",["serveu","restaura","bar","salle","hotellerie","client","saison"],[
+ ["dir","Embauche sans diplôme, notamment en saison.","Immédiat"],
+ ["ini","CAP Commercialisation et services en hôtel-café-restaurant après la 3e.","2 ans"],
+ ["alt",ALT_TXT,"1 à 2 ans"]]],
+boulanger:[3,0,"CAP Boulanger",["boulang","patisser","fournil","artisan","alimentaire","vente"],[
+ ["ini","CAP Boulanger après la 3e, puis brevet professionnel.","2 à 4 ans"],
+ ["alt","La voie classique du métier.","2 ans"],
+ ["rec","CAP en un an pour les adultes, en centre de formation.","Moins d’un an"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+routier:[3,1,"Permis C ou CE et formation initiale obligatoire (FIMO)",["chauffeur","conducteur","poids lourd","permis c","livraison","transport","fimo","caces"],[
+ ["rec","Titre professionnel de conducteur du transport routier de marchandises : il réunit le permis et la qualification obligatoire.","Environ 3 mois"],
+ ["ini","CAP Conducteur routier marchandises ou bac pro Conducteur transport routier marchandises après la 3e.","2 à 3 ans"],
+ ["alt",ALT_TXT,"1 an"]]],
+cariste:[0,0,"CACES (certificat d’aptitude à la conduite en sécurité)",["cariste","caces","logisti","entrepot","preparation de commandes","manutention","stock","magasinier"],[
+ ["dir","Préparateur de commandes sans diplôme ; l’employeur ou l’agence d’intérim finance souvent le CACES.","Quelques jours"],
+ ["rec","Titre professionnel Cariste d’entrepôt ou Préparateur de commandes.","Quelques mois"],
+ ["ini","CAP Opérateur logistique ou bac pro Logistique après la 3e.","2 à 3 ans"]]],
+mecanicien:[3,0,"CAP Maintenance des véhicules",["mecani","automobile","garage","vehicule","diagnostic","carrosserie","moteur"],[
+ ["ini","CAP Maintenance des véhicules (2 ans) ou bac pro (3 ans) après la 3e.","2 à 3 ans"],
+ ["alt","Très répandue en garage et en concession.","2 ans"],
+ ["rec","Titre professionnel Mécanicien de maintenance automobile.","Moins d’un an"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+graphiste:[5,0,"DN MADE ou titre professionnel",["graphi","photoshop","illustrator","indesign","design","pao","maquette","illustration"],[
+ ["ini","DN MADE mention graphisme (3 ans) ou école d’art après le bac.","3 ans"],
+ ["rec","Titre professionnel Infographiste metteur en page, avec un portfolio.","Moins d’un an"],
+ ["dir","Autodidacte en indépendant : possible, mais le marché est très concurrentiel.","Variable"]]],
+com:[6,0,"BUT Information-communication, licence professionnelle ou master",["communication","reseaux sociaux","community","redaction","evenementiel","marketing","contenu","presse"],[
+ ["ini","BUT Information-communication (3 ans), licence puis master, ou école de communication.","3 à 5 ans"],
+ ["alt","Fréquente en licence professionnelle et en master.","1 à 2 ans"],
+ ["rec","Formation certifiante en communication digitale ; souvent une évolution depuis le marketing, le journalisme ou l’assistanat.","6 mois à 1 an"]]],
+journaliste:[6,0,"École de journalisme reconnue ou master",["journalis","redaction","presse","radio","media","article","reportage","pigiste"],[
+ ["ini","École de journalisme reconnue par la profession (sur concours, souvent après une licence) ou master de journalisme.","5 ans"],
+ ["alt","Le contrat de professionnalisation en rédaction est une porte d’entrée reconnue.","1 à 2 ans"],
+ ["dir","Commencer à la pige ou comme correspondant local de presse, après d’autres études ou un autre métier.","Variable"]]],
+coiffeur:[3,1,"CAP Métiers de la coiffure",["coiff","salon","esthetique","barbier","coloration"],[
+ ["ini","CAP Métiers de la coiffure après la 3e, puis brevet professionnel (nécessaire pour ouvrir son salon).","2 à 4 ans"],
+ ["alt","La voie classique du métier.","2 ans"],
+ ["rec","CAP en un an pour les adultes.","Moins d’un an"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]],
+profecoles:[7,1,"Concours de recrutement de professeurs des écoles (CRPE)",["enseign","professeur","education","animation","soutien scolaire","formation","aesh","enfants"],[
+ ["ini","Études universitaires puis concours externe. Le niveau de recrutement et la formation sont en cours de réforme : vérifiez sur devenirenseignant.gouv.fr.","5 ans"],
+ ["rec","Le troisième concours est ouvert, sans condition de diplôme, aux personnes justifiant de 5 ans d’activité professionnelle dans le secteur privé.","1 an de préparation, puis formation en poste"],
+ ["dir","Les rectorats recrutent aussi des enseignants contractuels, à partir d’un bac+3 en général : un bon moyen de tester le métier.","Variable"]]],
+cip:[5,0,"Titre professionnel Conseiller en insertion professionnelle",["insertion","accompagnement","emploi","recrutement","formation","social","mission locale","conseiller"],[
+ ["rec","Titre professionnel Conseiller en insertion professionnelle (niveau bac+2), très suivi après une première carrière.","Moins d’un an"],
+ ["vae",VAE_TXT+" Fréquente pour les personnes déjà en poste dans une structure d’insertion.","Environ 8 mois"],
+ ["alt",ALT_TXT,"1 an"]]],
+animateur:[4,0,"BPJEPS (BAFA pour l’animation occasionnelle)",["animat","bafa","centre de loisirs","jeunesse","colonie","sport","associati","enfants"],[
+ ["dir","Le BAFA, accessible dès 16 ans, permet d’encadrer pendant les vacances et de vérifier son goût pour le métier.","Quelques semaines"],
+ ["rec","BPJEPS (niveau bac), ou CPJEPS (niveau CAP) pour commencer.","Environ 1 an"],
+ ["alt","Le BPJEPS se prépare très souvent en apprentissage.","1 à 2 ans"],
+ ["vae",VAE_TXT,"Environ 8 mois"]]]
+};
+// compétences transférables repérées dans un CV : [libellé, motif, familles RIASEC]
+const SKILLS = [
+ ["Relation client et accueil",/client|accueil|vente|conseil/,"SE"],
+ ["Encadrement d’équipe",/manag|encadr|chef d.equipe|responsable d|superviseur/,"E"],
+ ["Gestion et administratif",/gestion|administrati|facturation|comptab|budget|paie/,"C"],
+ ["Outils bureautiques",/excel|word|pack office|bureautique|powerpoint/,"C"],
+ ["Numérique et informatique",/python|javascript|sql|html|developp|informatique|reseau/,"I"],
+ ["Analyse et résolution de problèmes",/analys|diagnostic|etude|recherche|statisti/,"I"],
+ ["Soin et accompagnement",/soin|patient|aide a la personne|accompagnement|enfants|personnes agees/,"S"],
+ ["Pédagogie et transmission",/formateur|formation de|enseign|tutorat|tuteur|animation/,"S"],
+ ["Technique et travail manuel",/maintenance|chantier|montage|soudure|electri|mecani|conduite d|atelier|manutention/,"R"],
+ ["Création et expression",/design|graphi|photoshop|redaction|creation|video|photo/,"A"],
+ ["Organisation et logistique",/logisti|planning|stock|organisation|coordination/,"C"],
+ ["Négociation et développement commercial",/negoci|prospect|commercial|chiffre d.affaires/,"E"],
+ ["Langues étrangères",/anglais|espagnol|allemand|italien|bilingue|toeic/,""]
+];
+const CERTS = [["Permis B",/permis b\b/],["Permis poids lourd",/permis c\b|permis ce\b/],["CACES",/caces/],["Habilitation électrique",/habilitation electrique/],["BAFA",/\bbafa\b/],["Secourisme (PSC1, SST)",/psc1|\bsst\b|sauveteur secouriste/]];
+const CV_EXEMPLE = `Camille Durand (CV d’exemple, fictif)
+Responsable de rayon, grande distribution, 2017 à aujourd’hui
+- Encadrement d’une équipe de 6 personnes, planning, gestion des stocks
+- Accueil et conseil client, suivi du chiffre d’affaires du rayon
+Vendeuse en magasin de bricolage, 2013 à 2017
+Bénévole : aide aux devoirs auprès d’enfants, association de quartier
+Formation : BTS Management commercial opérationnel (2013), Bac ES
+Permis B, Excel, anglais courant, SST`;
+const MATIERES = [["Maths","IC"],["Physique-chimie, SVT","I"],["Technologie, atelier, bricolage","R"],["Sport","RS"],["Français, philosophie, lecture","AS"],["Arts, musique, théâtre","A"],["Langues vivantes","SE"],["Histoire-géo, SES","IS"],["Économie, gestion, droit","CE"],["Numérique, jeux vidéo, code","IC"],["Délégué·e, association, projets de groupe","ES"],["S’occuper des autres (baby-sitting, entraide)","S"]];
+const ETUDES = [[4,"Plutôt courtes : CAP ou bac pro"],[5,"Jusqu’à bac+2"],[6,"Jusqu’à bac+3"],[9,"Longues si besoin, ou je ne sais pas encore"]];
+// parcours types : exemples construits à partir des dispositifs, pas des témoignages
+const PARCOURS = [
+ ["De la vente au soin","Salariée dans le commerce, 34 ans","Rendez-vous CEP, une semaine d’immersion en EHPAD, puis diplôme d’État d’aide-soignant financé par un projet de transition professionnelle, avec maintien du salaire.","Environ 16 mois du premier rendez-vous au diplôme","aidesoignant"],
+ ["L’expérience transformée en diplôme","Assistant comptable sans diplôme du métier, 45 ans","Dix ans de pratique en cabinet : candidature sur France VAE, accompagnement à la rédaction du dossier, jury, et BTS Comptabilité et gestion obtenu sans retourner en cours.","Environ 8 mois","comptable"],
+ ["Changer de filière sans perdre son année","Étudiant en première année de licence, 19 ans","Rendez-vous au service d’orientation en novembre, dossier de réorientation déposé en décembre, entrée en BTS en alternance à la rentrée suivante après un service civique au second semestre.","Environ 10 mois","support"],
+ ["Du bac général à l’atelier","Lycéenne en terminale, 17 ans","Stage chez un artisan pendant les vacances, vœux en BTS et en CAP en un an sur Parcoursup, puis CAP Menuisier en apprentissage avec un salaire dès la première année.","1 an après le bac","menuisier"]
+];
+
+// Salaires débutants : fiches Onisep lues en novembre 2026. [montant brut mensuel, 1 = fiche d'un métier voisin]
+const SAL={"infirmier": [1890, 0], "aidesoignant": [1867, 0], "aes": [1867, 0], "auxpuer": [1867, 0], "educspe": [1867, 0], "kine": [2040, 0], "psy": [1867, 0], "ambulancier": [1867, 0], "secmed": [1868, 0], "prepapharma": [1868, 0], "dev": [2830, 1], "support": [2160, 1], "data": [2900, 0], "cyber": [2500, 1], "cdp": [2900, 1], "maintenance": [2000, 0], "soudeur": [1867, 0], "paysagiste": [1868, 1], "proprete": [1868, 0], "couvreur": [1868, 0], "macon": [1867, 0], "electricien": [1867, 1], "plombier": [1868, 0], "menuisier": [1867, 0], "conducteurtravaux": [2750, 1], "comptable": [2400, 0], "assistant": [2200, 0], "commercial": [1867, 1], "vendeur": [1867, 1], "rh": [2250, 1], "immo": [1914, 1], "serveur": [1867, 0], "boulanger": [1867, 0], "routier": [1868, 0], "cariste": [1867, 0], "mecanicien": [1867, 1], "graphiste": [1878, 1], "com": [2000, 1], "journaliste": [1878, 0], "coiffeur": [1867, 0], "profecoles": [2171, 0], "cip": [1920, 1], "animateur": [1867, 0]};
+const FICHE={"infirmier": "https://www.onisep.fr/ressources/Univers-Metier/Metiers/infirmier-infirmiere", "aidesoignant": "https://www.onisep.fr/ressources/univers-metier/metiers/aide-soignant-aide-soignante", "aes": "https://www.onisep.fr/ressources/univers-metier/metiers/accompagnant-educatif-et-social-accompagnante-educative-et-sociale", "auxpuer": "https://www.onisep.fr/ressources/univers-metier/metiers/auxiliaire-de-puericulture", "educspe": "https://www.onisep.fr/ressources/univers-metier/metiers/educateur-specialise-educatrice-specialisee", "kine": "https://www.onisep.fr/ressources/univers-metier/metiers/masseur-kinesitherapeute", "psy": "https://www.onisep.fr/ressources/univers-metier/metiers/psychologue", "ambulancier": "https://www.onisep.fr/ressources/univers-metier/metiers/ambulancier-ambulanciere", "secmed": "https://www.onisep.fr/ressources/univers-metier/metiers/secretaire-medical-medicale", "prepapharma": "https://www.onisep.fr/ressources/univers-metier/metiers/preparateur-preparatrice-en-pharmacie", "support": "https://www.onisep.fr/ressources/univers-metier/metiers/technicien-technicienne-de-maintenance-en-informatique", "data": "https://www.onisep.fr/ressources/univers-metier/metiers/data-analyst", "ux": "https://www.onisep.fr/ressources/univers-metier/metiers/ux-designer", "cdp": "https://www.onisep.fr/ressources/univers-metier/metiers/chef-cheffe-de-projet-web-mobile", "maintenance": "https://www.onisep.fr/ressources/univers-metier/metiers/technicien-technicienne-de-maintenance-industrielle", "soudeur": "https://www.onisep.fr/ressources/univers-metier/metiers/soudeur-soudeuse", "ingenieur": "https://www.onisep.fr/ressources/univers-metier/metiers/ingenieur-ingenieure-logiciel", "rse": "https://www.onisep.fr/ressources/univers-metier/metiers/responsable-rse-responsabilite-societale-des-entreprises", "paysagiste": "https://www.onisep.fr/ressources/univers-metier/metiers/ouvrier-ouvriere-paysagiste", "maraicher": "https://www.onisep.fr/ressources/univers-metier/metiers/maraicher-maraichere", "proprete": "https://www.onisep.fr/ressources/univers-metier/metiers/agent-agente-de-proprete-et-d-hygiene", "couvreur": "https://www.onisep.fr/ressources/univers-metier/metiers/couvreur-couvreuse", "macon": "https://www.onisep.fr/ressources/univers-metier/metiers/macon-maconne", "electricien": "https://www.onisep.fr/ressources/univers-metier/metiers/electricien-installateur-electricienne-installatrice", "plombier": "https://www.onisep.fr/ressources/univers-metier/metiers/plombier-plombiere", "menuisier": "https://www.onisep.fr/ressources/univers-metier/metiers/menuisier-menuisiere", "conducteurtravaux": "https://www.onisep.fr/ressources/univers-metier/metiers/conducteur-conductrice-de-travaux", "comptable": "https://www.onisep.fr/ressources/univers-metier/metiers/comptable", "assistant": "https://www.onisep.fr/ressources/univers-metier/metiers/assistant-assistante-de-direction", "commercial": "https://www.onisep.fr/ressources/univers-metier/metiers/commercial-commerciale-sedentaire", "vendeur": "https://www.onisep.fr/ressources/univers-metier/metiers/vendeur-vendeuse-en-magasin", "rh": "https://www.onisep.fr/ressources/univers-metier/metiers/charge-chargee-de-recrutement-en-agence-d-emploi", "immo": "https://www.onisep.fr/ressources/univers-metier/metiers/agent-immobilier-agente-immobiliere", "serveur": "https://www.onisep.fr/ressources/univers-metier/metiers/serveur-serveuse-en-restauration-restaurant-cafe-bar-brasserie", "boulanger": "https://www.onisep.fr/ressources/univers-metier/metiers/boulanger-boulangere", "routier": "https://www.onisep.fr/ressources/univers-metier/metiers/conducteur-routier-conductrice-routiere", "cariste": "https://www.onisep.fr/ressources/univers-metier/metiers/magasinier-magasiniere-cariste", "mecanicien": "https://www.onisep.fr/ressources/univers-metier/metiers/technicien-technicienne-automobile", "com": "https://www.onisep.fr/ressources/univers-metier/metiers/charge-chargee-de-communication-interne", "journaliste": "https://www.onisep.fr/ressources/univers-metier/metiers/journaliste", "coiffeur": "https://www.onisep.fr/ressources/univers-metier/metiers/coiffeur-coiffeuse", "animateur": "https://www.onisep.fr/ressources/univers-metier/metiers/animateur-socioculturel-animatrice-socioculturelle"};
+const $ = (s, r=document) => r.querySelector(s);
+const KEY = "boussole.v1";
+const def = {sit:null, ans:{}, vals:[], dur:9, etu:9, mat:[], done:false, favs:[], checks:{}, step:"intro", qi:0, cvDone:false};
+let state = Object.assign({}, def);
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+const M = METIERS.map(m => ({id:m[0], nom:m[1], sect:m[2], ri:m[3], niv:m[4], dur:m[5], vals:m[6], rec:!!m[7], desc:m[8], acces:m[9], n:X[m[0]][0], reg:!!X[m[0]][1], q:X[m[0]][2], kw:X[m[0]][3], ch:X[m[0]][4], sal:SAL[m[0]]||null}));
+const youth = () => ["collegien","lyceen","etudiant"].includes(state.sit);
+const nrm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’`]/g,"'");
+const salTxt = m => m.sal ? "À partir de "+m.sal[0].toLocaleString("fr-FR")+" € brut par mois"+(m.sal[0]<=1868?" (niveau du Smic)":"") : "";
+const byId = id => M.find(m => m.id === id);
+const durTxt = d => d <= .5 ? "Quelques mois" : d <= 1 ? "Environ 1 an" : "Environ " + d + " ans";
+
+function toast(t){ const o=$(".toast"); if(o) o.remove(); const d=document.createElement("div"); d.className="toast"; d.setAttribute("role","status"); d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
+
+/* ---------- scores ---------- */
+function scores(){
+  const s={}; L.forEach(l=>s[l]=0);
+  QUESTIONS.forEach((q,i)=>{ s[q[0]] += (state.ans[i]||0); });
+  L.forEach(l=>s[l]=Math.min(100,Math.round(s[l]/12*100)+(youth()?(state.mat||[]).filter(i=>MATIERES[i][1].includes(l)).length*6:0)));
+  return s;
+}
+const topLetters = () => { const s=scores(); return L.slice().sort((a,b)=>s[b]-s[a]); };
+function matchJob(m){
+  const s=scores(), w=[1,.6,.35]; let num=0, den=0;
+  m.ri.split("").forEach((l,i)=>{ num+=w[i]*s[l]; den+=w[i]; });
+  let p = 12 + num/den*.72;
+  const common = m.vals.filter(v=>state.vals.includes(v));
+  p += common.length*6;
+  const long = youth() ? m.n > state.etu : m.dur > state.dur;
+  if(long) p -= 22;
+  return {p:Math.max(5,Math.min(97,Math.round(p))), common, long};
+}
+function why(m, r){
+  const t=topLetters().slice(0,3), hit=m.ri.split("").filter(l=>t.includes(l)).map(l=>PROFILS[l].nom.toLowerCase());
+  const bits=[];
+  if(hit.length) bits.push("côté "+hit.join(" et "));
+  if(r.common.length) bits.push(r.common.map(v=>VALEURS[v].toLowerCase()).join(", "));
+  if(r.long) bits.push(youth()?"études plus longues que souhaité":"formation plus longue que souhaité");
+  return bits.join(" · ");
+}
+
+/* ---------- routeur ---------- */
+const VIEWS=["accueil","test","metiers","aides","cv","plan"];
+function route(){
+  let v=(location.hash||"#accueil").slice(1); if(!VIEWS.includes(v)) v="accueil";
+  VIEWS.forEach(n=>{ $("#v-"+n).hidden = n!==v; });
+  document.querySelectorAll("[data-nav]").forEach(a=>{ if(a.dataset.nav===v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  ({accueil:renderHome,test:renderQuiz,metiers:renderJobs,aides:renderAides,cv:renderCV,plan:renderPlan})[v]();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- accueil ---------- */
+let hexSel=null;
+function drawHex(){
+  const c=[160,150], R=140, v=k=>{ const t=(-120+60*k)*Math.PI/180; return [c[0]+R*Math.cos(t), c[1]+R*Math.sin(t)]; };
+  $("#hex").innerHTML=L.map((l,i)=>{ const p=[c,v(i),v(i+1)].map(x=>x.join(",")).join(" "), t=(-90+60*i)*Math.PI/180, on=l===hexSel, x=c[0]+84*Math.cos(t), y=c[1]+84*Math.sin(t);
+    return `<polygon data-l="${l}" points="${p}" fill="var(${on?"--sun":i%2?"--ink":"--forest"})"/><text x="${x}" y="${y+2}" text-anchor="middle" font-size="34" fill="var(${on?"--on-sun":i%2?"--paper":"--on-forest"})">${l}</text><text x="${x}" y="${y+18}" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(${on?"--on-sun":i%2?"--paper":"--on-forest"})">${PROFILS[l].nom.toUpperCase()}</text>`; }).join("");
+  $("#hex").querySelectorAll("polygon").forEach(p=>p.onclick=()=>{ hexSel=p.dataset.l; point(hexSel); drawHex(); });
+  document.querySelectorAll("#profils button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===hexSel));
+  const P=PROFILS[hexSel], ex=M.filter(m=>m.ri[0]===hexSel).slice(0,4).map(m=>m.nom).join(", ");
+  $("#profDetail").innerHTML=`<h3>${hexSel} · ${P.nom}</h3><p>${P.desc}</p><p class="note">Environnements : ${P.env}</p><p class="note">Exemples de métiers : ${ex}.</p>`;
+}
+function point(l){ $("#needle").style.transform="rotate("+(L.indexOf(l)*60)+"deg)"; }
+function renderHome(){
+  $("#compassLabels").innerHTML = L.map((l,i)=>{ const a=(i*60-90)*Math.PI/180; return `<text x="${150+121*Math.cos(a)}" y="${150+121*Math.sin(a)+8}" text-anchor="middle" font-size="24">${l}</text>`; }).join("");
+  $("#profils").innerHTML = L.map(l=>`<button data-l="${l}"><b>${l} · ${PROFILS[l].nom}</b><span>${PROFILS[l].court}</span></button>`).join("");
+  const pick=l=>{ hexSel=l; point(l); drawHex(); };
+  $("#profils").querySelectorAll("button").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.l===hexSel); b.onclick=()=>pick(b.dataset.l); });
+  if(!hexSel) hexSel = state.done ? topLetters()[0] : "S";
+  point(hexSel); drawHex();
+  $("#parcours").innerHTML=PARCOURS.map(p=>`<article><span class="tag">Exemple illustratif</span><h3>${p[0]}</h3><span class="who">${p[1]}</span><p>${p[2]}</p><p class="note">${p[3]}</p><button class="btn small" data-open="${p[4]}" style="margin-top:auto;align-self:flex-start">Voir la fiche métier</button></article>`).join("");
+  $("#parcours").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openJob(b.dataset.open));
+  $("#situs").innerHTML = Object.entries(SITUATIONS).map(([k,v])=>`<button data-s="${k}" aria-pressed="${state.sit===k}"><b>${v.nom}</b><span>${v.sub}</span></button>`).join("");
+  $("#situs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ state.sit=b.dataset.s; save(); renderHome(); });
+  const fs=$("#firststeps");
+  if(state.sit){ const v=SITUATIONS[state.sit]; fs.hidden=false; fs.innerHTML=`<h3>${v.nom} : vos trois premiers pas</h3><ol>${v.first.map(x=>`<li>${x}</li>`).join("")}</ol><div class="row" style="margin-top:16px"><a class="btn primary small" href="#test">Faire le test</a><a class="btn small" href="#aides">Mes dispositifs</a><a class="btn small" href="#plan">Mon plan d’action</a></div>`; }
+  else fs.hidden=true;
+  if(FACTS.length){ $("#factsBlock").hidden=false; $("#facts").innerHTML=FACTS.map(f=>`<div class="fact"><b>${f[0]}</b><span>${f[1]}</span><a href="${f[3]}" target="_blank" rel="noopener">Source : ${f[2]}</a></div>`).join(""); }
+  $("#myths").innerHTML = MYTHS.map(m=>`<details class="myth"><summary>${m[0]}</summary><p>${m[1]}</p></details>`).join("");
+}
+
+/* ---------- test ---------- */
+function radar(){
+  const s=scores(), c=160, R=105, pt=(i,r)=>{ const a=(i*60-90)*Math.PI/180; return [c+r*Math.cos(a), c+r*Math.sin(a)]; };
+  const ring=r=>L.map((_,i)=>pt(i,r).join(",")).join(" ");
+  return `<svg class="radar" viewBox="0 0 320 320" role="img" aria-label="Votre profil : ${L.map(l=>PROFILS[l].nom+" "+s[l]+" %").join(", ")}">
+   ${[.25,.5,.75,1].map(k=>`<polygon points="${ring(R*k)}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join("")}
+   ${L.map((_,i)=>`<line x1="${c}" y1="${c}" x2="${pt(i,R)[0]}" y2="${pt(i,R)[1]}" stroke="var(--line)"/>`).join("")}
+   <polygon points="${L.map((l,i)=>pt(i,Math.max(6,R*s[l]/100)).join(",")).join(" ")}" fill="var(--forest)" fill-opacity=".28" stroke="var(--forest)" stroke-width="3" stroke-linejoin="round"/>
+   ${L.map((l,i)=>{ const p=pt(i,Math.max(6,R*s[l]/100)); return `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--trail)"/>`; }).join("")}
+   ${L.map((l,i)=>{ const p=pt(i,R+26); return `<text x="${p[0]}" y="${p[1]}" text-anchor="middle"><tspan font-weight="600">${PROFILS[l].nom}</tspan><tspan x="${p[0]}" dy="13">${s[l]} %</tspan></text>`; }).join("")}
+  </svg>`;
+}
+function renderQuiz(){
+  const q=$("#quiz"), n=QUESTIONS.length;
+  if(state.done && state.step!=="q" && state.step!=="vals") state.step="res";
+  if(state.step==="intro"){
+    q.innerHTML=`<span class="eyebrow">Étape 1 · Se connaître</span><h2>Qu’est-ce qui vous donne envie de vous lever le matin ?</h2>
+    <p class="lede">24 activités vont défiler. Pour chacune, dites simplement si elle vous plairait, sans vous demander si vous en êtes capable ni si « c’est un vrai métier ». Comptez 8 minutes.</p>
+    <div class="card stack"><h3>Trois conseils avant de partir</h3><p>Répondez vite : la première impression est souvent la plus juste.</p><p>Pensez à ce que vous aimez, pas à ce que l’on attend de vous.</p><p>Le résultat ouvre des pistes. C’est vous qui choisissez le chemin.</p></div>
+    <div class="stack" style="gap:8px"><h3>Votre situation</h3><div class="vals" id="qsit">${Object.entries(SITUATIONS).map(([k,v])=>`<button class="chip" data-s="${k}" aria-pressed="${state.sit===k}">${v.nom}</button>`).join("")}</div><p class="note">Elle adapte les dernières questions et les chemins proposés. Facultatif.</p></div>
+    <div class="row"><button class="btn primary" id="go">Commencer</button></div>`;
+    $("#qsit").querySelectorAll("button").forEach(b=>b.onclick=()=>{ state.sit=b.dataset.s; save(); renderQuiz(); });
+    $("#go").onclick=()=>{ state.step="q"; state.qi=0; save(); renderQuiz(); };
+  } else if(state.step==="q"){
+    const i=state.qi, a=state.ans[i];
+    q.innerHTML=`<div class="row" style="justify-content:space-between"><span class="eyebrow">Activité ${i+1} sur ${n}</span><span class="eyebrow">Cela vous plairait-il ?</span></div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${i}"><i style="width:${i/n*100}%"></i></div>
+    <p class="q">${QUESTIONS[i][1]}</p>
+    <div class="answers">${ECHELLE.map((e,k)=>`<button data-k="${k}" aria-pressed="${a===k}">${e}</button>`).join("")}</div>
+    <div class="row" style="justify-content:space-between"><button class="btn small" id="prev" ${i===0?"disabled":""}>← Précédente</button>${a!==undefined?`<button class="btn small" id="next">Suivante →</button>`:""}</div>`;
+    const fwd=()=>{ if(state.qi<n-1) state.qi++; else state.step="vals"; save(); renderQuiz(); };
+    q.querySelectorAll(".answers button").forEach(b=>b.onclick=()=>{ state.ans[i]=+b.dataset.k; fwd(); });
+    $("#prev").onclick=()=>{ state.qi=Math.max(0,i-1); save(); renderQuiz(); };
+    if($("#next")) $("#next").onclick=fwd;
+  } else if(state.step==="vals"){
+    q.innerHTML=`<span class="eyebrow">Dernière ligne droite</span><div class="progress"><i style="width:100%"></i></div>
+    <h2>Ce qui compte le plus pour vous</h2><p class="lede">Choisissez jusqu’à trois priorités.</p>
+    <div class="vals" id="vals">${Object.entries(VALEURS).map(([k,v])=>`<button class="chip" data-v="${k}" aria-pressed="${state.vals.includes(k)}">${v}</button>`).join("")}</div>
+    ${youth()?`<h3 style="margin-top:12px">Les matières et activités où vous vous sentez bien</h3><p class="note">Autant que vous voulez. Elles affinent votre profil.</p><div class="vals" id="mats">${MATIERES.map((m,i)=>`<button class="chip" data-m="${i}" aria-pressed="${state.mat.includes(i)}">${m[0]}</button>`).join("")}</div>
+    <h3 style="margin-top:12px">Quelle durée d’études envisagez-vous ?</h3><div class="vals" id="durs">${ETUDES.map(d=>`<button class="chip" data-e="${d[0]}" aria-pressed="${state.etu===d[0]}">${d[1]}</button>`).join("")}</div>`
+    :`<h3 style="margin-top:12px">Combien de temps de formation êtes-vous prêt·e à envisager ?</h3>
+    <div class="vals" id="durs">${DUREES.map(d=>`<button class="chip" data-d="${d[0]}" aria-pressed="${state.dur===d[0]}">${d[1]}</button>`).join("")}</div>`}
+    <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn small" id="back">← Revenir aux activités</button><button class="btn primary" id="see">Voir mes résultats</button></div>`;
+    $("#vals").querySelectorAll("button").forEach(b=>b.onclick=()=>{ const v=b.dataset.v, k=state.vals.indexOf(v); if(k>=0) state.vals.splice(k,1); else if(state.vals.length<3) state.vals.push(v); else return toast("Trois priorités au maximum"); save(); renderQuiz(); });
+    $("#durs").querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(b.dataset.e) state.etu=+b.dataset.e; else state.dur=+b.dataset.d; save(); renderQuiz(); });
+    if($("#mats")) $("#mats").querySelectorAll("button").forEach(b=>b.onclick=()=>{ const i=+b.dataset.m, k=state.mat.indexOf(i); if(k>=0) state.mat.splice(k,1); else state.mat.push(i); save(); renderQuiz(); });
+    $("#back").onclick=()=>{ state.step="q"; state.qi=n-1; save(); renderQuiz(); };
+    $("#see").onclick=()=>{ state.done=true; state.step="res"; save(); renderQuiz(); window.scrollTo(0,0); };
+  } else {
+    const t=topLetters(), s=scores(), flat = s[t[0]]-s[t[5]] < 15;
+    const ranked=M.map(m=>({m, r:matchJob(m)})).sort((a,b)=>b.r.p-a.r.p).slice(0,8);
+    q.style.maxWidth="none";
+    q.innerHTML=`<span class="eyebrow">Vos résultats</span>
+    <div class="result-grid"><div class="stack">${radar()}</div>
+    <div class="stack"><div><span class="eyebrow">Votre code RIASEC</span><div class="code">${t.slice(0,3).join("")}</div></div>
+    <h2>Profil ${PROFILS[t[0]].nom}, teinté ${PROFILS[t[1]].nom} et ${PROFILS[t[2]].nom}</h2>
+    ${flat?`<p class="card">Vos scores sont proches les uns des autres : vos intérêts sont variés, ou pas encore tranchés. C’est fréquent. Les rencontres et les immersions vous aideront davantage qu’un test.</p>`:""}
+    ${t.slice(0,3).map(l=>`<div><h3>${l} · ${PROFILS[l].nom} <span class="tag">${s[l]} %</span></h3><p>${PROFILS[l].desc}</p><p class="note">Où on vous retrouve souvent : ${PROFILS[l].env}</p></div>`).join("")}
+    </div></div>
+    <div class="stack" style="margin-top:20px"><h2>Huit pistes à explorer</h2><p class="lede">Classées selon vos intérêts, vos priorités et la durée de formation envisagée. Ce sont des portes d’entrée, pas un verdict : ouvrez les fiches, gardez celles qui vous parlent.</p>
+    <div>${ranked.map(x=>`<div class="match"><span class="pct">${x.r.p} %</span><div><b>${x.m.nom}</b> ${x.m.rec?`<span class="tag hot">Recrute beaucoup</span>`:""}<div class="why">${why(x.m,x.r)}</div><div class="why">${(c=>TYPES[c[0]]+" : "+c[2].toLowerCase())(bestPath(x.m))}${x.m.sal?" · "+salTxt(x.m).toLowerCase():""}</div></div><button class="btn small" data-open="${x.m.id}">Voir la fiche</button></div>`).join("")}</div>
+    <div class="row" style="margin-top:8px"><a class="btn primary" href="#metiers">Voir tous les métiers classés pour moi</a><a class="btn" href="#plan">Construire mon plan</a><button class="btn small" id="copyBilan">Copier mon bilan</button><button class="btn small" id="redo">Refaire le test</button></div></div>`;
+    q.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openJob(b.dataset.open));
+    $("#copyBilan").onclick=()=>copyText(bilan(),"Bilan copié : collez-le dans un document ou un message");
+    $("#redo").onclick=()=>{ state.ans={}; state.mat=[]; state.done=false; state.step="intro"; state.qi=0; save(); q.style.maxWidth=""; renderQuiz(); };
+    return;
+  }
+  q.style.maxWidth="";
+}
+
+/* ---------- métiers ---------- */
+const F0={q:"",sect:"",dur:9,rec:false,fav:false,fam:"",niv:9,acc:"",val:"",sort:""};
+let F=Object.assign({},F0);
+const SORTS={pert:"Compatibilité avec mon profil",az:"Ordre alphabétique",dur:"Formation la plus courte",niv:"Niveau de diplôme croissant",sal:"Salaire débutant décroissant",rec:"Recrutement d’abord",sect:"Secteur",fam:"Famille d’intérêts"};
+function bestPath(m){ const o=youth()?["ini","alt","dir","rec"]:["rec","dir","vae","alt","ini"]; for(const t of o){ const c=m.ch.find(c=>c[0]===t); if(c) return c; } return m.ch[0]; }
+function toggleFav(id){ const k=state.favs.indexOf(id); if(k>=0) state.favs.splice(k,1); else state.favs.push(id); save(); toast(k>=0?"Retiré des favoris":"Ajouté à vos favoris"); }
+function renderJobs(){
+  const sel=$("#fsect");
+  if(!sel.options.length){ sel.innerHTML=`<option value="">Tous les secteurs</option>`+[...new Set(M.map(m=>m.sect))].sort().map(s=>`<option>${s}</option>`).join("");
+    $("#fq").oninput=e=>{F.q=e.target.value.toLowerCase(); drawJobs();}; sel.onchange=e=>{F.sect=e.target.value; drawJobs();}; $("#fdur").onchange=e=>{F.dur=+e.target.value; drawJobs();};
+    $("#frec").onclick=()=>{F.rec=!F.rec; drawJobs();}; $("#ffav").onclick=()=>{F.fav=!F.fav; drawJobs();};
+    $("#ffam").innerHTML=`<option value="">Toutes les familles</option>`+L.map(l=>`<option value="${l}">${l} · ${PROFILS[l].nom}</option>`).join(""); $("#ffam").onchange=e=>{F.fam=e.target.value; drawJobs();};
+    $("#fniv").onchange=e=>{F.niv=+e.target.value; drawJobs();};
+    $("#facc").innerHTML+=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join(""); $("#facc").onchange=e=>{F.acc=e.target.value; drawJobs();};
+    $("#fval").innerHTML+=Object.entries(VALEURS).map(([k,v])=>`<option value="${k}">${v}</option>`).join(""); $("#fval").onchange=e=>{F.val=e.target.value; drawJobs();};
+    $("#fsort").onchange=e=>{F.sort=e.target.value; drawJobs();};
+    $("#cmpBtn").onclick=openCompare;
+    $("#fclear").onclick=()=>{ F=Object.assign({},F0); ["fq","fsect","ffam","facc","fval"].forEach(i=>$("#"+i).value=""); $("#fdur").value="9"; $("#fniv").value="9"; drawJobs(); }; }
+  $("#fsort").innerHTML=Object.entries(SORTS).filter(([k])=>k!=="pert"||state.done).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+  if(!F.sort||(F.sort==="pert"&&!state.done)) F.sort=state.done?"pert":"az"; $("#fsort").value=F.sort;
+  $("#metiersLede").innerHTML = state.done ? `Les fiches sont classées selon votre profil <b>${topLetters().slice(0,3).join("")}</b>. Ajoutez une étoile à celles qui vous intéressent : elles alimenteront votre plan.` : `${M.length} métiers pour commencer à explorer. <a href="#test">Faites le test</a> pour les classer selon votre profil, et ajoutez une étoile à ceux qui vous intéressent.`;
+  drawJobs();
+}
+function drawJobs(){
+  $("#frec").setAttribute("aria-pressed",F.rec); $("#ffav").setAttribute("aria-pressed",F.fav);
+  const norm=x=>x.toLowerCase().normalize("NFD").replace(/[̀-ͯ·]/g,"");
+  let list=M.filter(m=>(!F.q||norm(m.nom+" "+m.desc+" "+m.sect).includes(norm(F.q)))&&(!F.sect||m.sect===F.sect)&&m.dur<=F.dur&&(!F.rec||m.rec)&&(!F.fav||state.favs.includes(m.id))&&(!F.fam||m.ri.includes(F.fam))&&m.n<=F.niv&&(!F.acc||m.ch.some(c=>c[0]===F.acc))&&(!F.val||m.vals.includes(F.val)));
+  list=list.map(m=>({m,p:state.done?matchJob(m).p:null}));
+  const az=(a,b)=>a.m.nom.localeCompare(b.m.nom,"fr"), by=f=>(a,b)=>f(a)-f(b)||az(a,b);
+  list.sort({pert:by(x=>-x.p),az,dur:by(x=>x.m.dur),niv:by(x=>x.m.n),sal:by(x=>x.m.sal?-x.m.sal[0]:1),rec:by(x=>x.m.rec?0:1),sect:(a,b)=>a.m.sect.localeCompare(b.m.sect,"fr")||az(a,b),fam:by(x=>L.indexOf(x.m.ri[0]))}[F.sort]);
+  const grp=F.sort==="sect"?(m=>m.sect):F.sort==="fam"?(m=>m.ri[0]+" · "+PROFILS[m.ri[0]].nom):null; let last=null;
+  $("#jobCount").textContent = list.length+" métier"+(list.length>1?"s":"")+(F.fav&&!list.length?" : ajoutez des étoiles pour retrouver vos favoris ici.":"");
+  $("#jobs").innerHTML = list.map(({m,p})=>`${grp&&grp(m)!==last?`<h3 class="group">${last=grp(m)}</h3>`:""}<article class="job"><button class="star" data-fav="${m.id}" aria-pressed="${state.favs.includes(m.id)}" aria-label="Favori : ${m.nom}">★</button>
+   <button class="open" data-open="${m.id}"><span class="eyebrow">${m.sect}</span><h3>${m.nom}</h3><p>${m.desc}</p>
+   <span class="meta">${p!==null?`<span class="tag">${p} % pour vous</span>`:""}<span class="tag">${durTxt(m.dur)}</span><span class="tag">${NIVEAUX[m.n].split(" (")[0]}</span>${F.sort==="sal"&&m.sal?`<span class="tag">${m.sal[0].toLocaleString("fr-FR")} €</span>`:""}${m.rec?`<span class="tag hot">Recrute beaucoup</span>`:""}</span></button></article>`).join("") || `<p>Aucun métier ne correspond à ces filtres. Élargissez la durée de formation ou le secteur.</p>`;
+  $("#jobs").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openJob(b.dataset.open));
+  $("#jobs").querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{ toggleFav(b.dataset.fav); drawJobs(); });
+}
+function openJob(id){
+  const m=byId(id), d=$("#jobDlg"), r=state.done?matchJob(m):null, sal=m.sal;
+  $("#jobDlgBody").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div class="stack" style="gap:6px;flex:1;min-width:0"><span class="eyebrow">${m.sect}</span><h2 id="jobTitle" style="font-size:1.7rem">${m.nom}</h2></div><button class="btn small" id="dlgClose" aria-label="Fermer la fiche">Fermer</button></div>
+  <div class="row"><div class="riasec-bar" aria-label="Familles d’intérêts : ${m.ri.split("").map(l=>PROFILS[l].nom).join(", ")}">${L.map(l=>`<span class="${m.ri.includes(l)?"on":""}">${l}</span>`).join("")}</div>${r?`<span class="tag">${r.p} % pour vous</span>`:""}${m.rec?`<span class="tag hot">Recrute beaucoup</span>`:""}</div>
+  <p>${m.desc}</p>
+  <div><h4>Intérêts mobilisés</h4><p>${m.ri.split("").map(l=>PROFILS[l].nom+" ("+PROFILS[l].court.toLowerCase()+")").join(" · ")}</p></div>
+  <div><h4>${m.ch.length} chemins pour y arriver</h4><ul class="chemins">${m.ch.map(c=>`<li class="${c[0]}"><b>${TYPES[c[0]]}</b><span class="dur">${c[2]}</span><br>${c[1]}</li>`).join("")}</ul></div>
+  <div class="row" style="gap:24px;align-items:flex-start"><div><h4>Qualification clé</h4><p>${m.q}${m.reg?" <span class=\"tag\">Obligatoire pour exercer</span>":""}</p></div><div><h4>Niveau visé</h4><p>${NIVEAUX[m.n]}</p></div></div>
+  ${sal?`<div><h4>Salaire débutant indicatif</h4><p>${salTxt(m)}. <span class="note">Source : Onisep${sal[1]?", fiche d’un métier voisin":""}, novembre 2026. Variable selon le lieu, l’employeur et le statut.</span></p></div>`:""}
+  ${BMO[id]?`<div><h4>Marché de l’emploi</h4><p>${BMO[id]} <a href="https://statistiques.francetravail.org/bmo/" target="_blank" rel="noopener">Source : France Travail, BMO 2026</a></p></div>`:""}
+  <div><h4>Aller plus loin</h4><ul><li><a href="${FICHE[id]||"https://www.onisep.fr/recherche/metiers"}" target="_blank" rel="noopener">${FICHE[id]?"Fiche métier détaillée sur Onisep":"Rechercher ce métier sur Onisep"}</a></li><li><a href="https://www.onisep.fr/recherche/formations" target="_blank" rel="noopener">Trouver une formation sur Onisep</a></li><li><a href="https://candidat.francetravail.fr/metierscope" target="_blank" rel="noopener">Marché de l’emploi par métier et par territoire (Métierscope, France Travail)</a></li></ul></div>
+  <div class="row"><button class="btn primary small" id="dlgFav">${state.favs.includes(id)?"★ Dans mes favoris":"☆ Ajouter à mes favoris"}</button><a class="btn small" href="#cv" id="dlgCv">Ce qu’il me manque d’après mon CV</a></div>`;
+  $("#dlgCv").onclick=()=>{ if(!state.favs.includes(id)){ state.favs.push(id); save(); } d.close(); };
+  $("#dlgClose").onclick=()=>d.close();
+  $("#dlgFav").onclick=()=>{ toggleFav(id); openJob(id); if(!$("#v-metiers").hidden) drawJobs(); if(!$("#v-cv").hidden) renderCV(); };
+  if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute("open",""); }
+  d.scrollTop=0;
+}
+$("#jobDlg").addEventListener("click",e=>{ if(e.target.id==="jobDlg") e.target.close(); });
+
+/* ---------- aides ---------- */
+let aideF=null;
+function renderAides(){
+  if(aideF===null) aideF=state.sit||"";
+  $("#aideFilters").innerHTML=`<button class="chip" data-s="" aria-pressed="${aideF===""}">Tous</button>`+Object.entries(SITUATIONS).map(([k,v])=>`<button class="chip" data-s="${k}" aria-pressed="${aideF===k}">${v.nom}</button>`).join("");
+  $("#aideFilters").querySelectorAll("button").forEach(b=>b.onclick=()=>{ aideF=b.dataset.s; renderAides(); });
+  $("#aides").innerHTML=AIDES.filter(a=>!aideF||a[2].includes(aideF)).map(a=>`<article class="card aide"><span class="who">${a[3]}</span><h3>${a[1]}</h3><dl><div><dt>C’est quoi</dt><dd>${a[4]}</dd></div><div><dt>À savoir</dt><dd>${a[5]}</dd></div></dl><a href="${a[7]}" target="_blank" rel="noopener">${a[6]} ↗</a></article>`).join("");
+}
+
+/* ---------- plan ---------- */
+const U={cep:["Trouver mon conseiller CEP","https://mon-cep.org/"],cpf:["Mon Compte Formation","https://www.moncompteformation.gouv.fr/"],imm:["Immersion Facilitée","https://immersion-facile.beta.gouv.fr/"],ps:["Parcoursup","https://www.parcoursup.gouv.fr/"],mm:["Mon Master","https://www.monmaster.gouv.fr/"],oni:["Onisep","https://www.onisep.fr/"],ft:["France Travail","https://www.francetravail.fr/"],alt:["La bonne alternance","https://labonnealternance.apprentissage.beta.gouv.fr/"],vae:["France VAE","https://vae.gouv.fr/"],st:["1élève1stage","https://1eleve1stage.education.gouv.fr/"],et:["etudiant.gouv.fr","https://www.etudiant.gouv.fr/"],dem:["Démission-reconversion","https://demission-reconversion.gouv.fr/"],ml:["Missions locales","https://www.unml.info/"],sc:["Service civique","https://www.service-civique.gouv.fr/"],bpi:["Bpifrance Création","https://bpifrance-creation.fr/"]};
+function planSteps(sit){
+  const base=[
+   {id:"test",t:"Faire le test d’intérêts",d:"Pour mettre des mots sur ce qui vous attire.",auto:state.done,go:["Faire le test","#test"]},
+   {id:"favs",t:"Retenir au moins trois métiers à explorer",d:"Ajoutez une étoile aux fiches qui vous intriguent. Trois pistes valent mieux qu’une : on compare, et on a un plan B.",auto:state.favs.length>=3,go:["Explorer les métiers","#metiers"]},
+   {id:"enq",t:"Interroger deux professionnels qui exercent ces métiers",d:"Famille, anciens élèves, réseaux sociaux professionnels, artisans du quartier : la plupart des gens aiment parler de leur travail. Les questions à poser sont plus bas."}
+  ];
+  const S={
+   collegien:[
+    {id:"c1",t:"Choisir un stage de 3e qui vous intrigue",d:"Visez un lieu en rapport avec l’un de vos métiers favoris, même s’il faut chercher un peu plus loin que l’entourage.",l:[U.st]},
+    {id:"c2",t:"En parler avec votre professeur principal et le Psy-EN",d:"Le psychologue de l’Éducation nationale reçoit gratuitement au collège ou au CIO, seul ou avec vos parents.",l:[U.oni]},
+    {id:"c3",t:"Comparer les trois voies après la 3e",d:"Seconde générale et technologique, seconde professionnelle, CAP. Regardez ce qu’on y apprend au quotidien, pas seulement le nom du diplôme.",l:[U.oni]},
+    {id:"c4",t:"Aller aux portes ouvertes de deux lycées ou CFA",d:"Elles ont lieu surtout entre janvier et mars. On y rencontre des élèves, c’est le meilleur moyen de se projeter."},
+    {id:"c5",t:"Formuler vos vœux d’affectation avec votre famille",d:"Au printemps, dans Scolarité-Services (en mai en 2026). Classez vos vœux par ordre de préférence réelle."}],
+   lyceen:[
+    {id:"l1",t:"Rencontrer le Psy-EN ou votre professeur principal",d:"Apportez vos résultats du test et vos métiers favoris : la discussion sera bien plus concrète.",l:[U.oni]},
+    {id:"l2",t:"Aller à deux journées portes ouvertes ou salons",d:"Posez aux étudiants les questions qui fâchent : rythme, difficultés, débouchés réels."},
+    {id:"l3",t:"Explorer la carte des formations Parcoursup",d:"Pour chaque formation : attendus, critères d’examen des dossiers, taux d’accès. Pensez aussi aux formations en apprentissage.",l:[U.ps,U.alt]},
+    {id:"l4",t:"Formuler des vœux variés",d:"Mélangez des formations très demandées et d’autres plus accessibles. Pour 2027 : vœux du 18 janvier au 11 mars, dossier finalisé avant le 1er avril. En 2026, 91,4 % des lycéens candidats ont reçu au moins une proposition.",l:[U.ps]},
+    {id:"l5",t:"Déposer votre dossier social étudiant",d:"Bourse et logement se demandent tôt, sans attendre les réponses de Parcoursup.",l:[U.et]}],
+   etudiant:[
+    {id:"e1",t:"Prendre rendez-vous au service d’orientation de votre établissement",d:"À l’université, c’est le SCUIO ou le bureau d’aide à l’insertion professionnelle. Gratuit et souvent méconnu."},
+    {id:"e2",t:"Identifier ce qui ne va pas précisément",d:"Les matières, le rythme, les débouchés, la vie étudiante ? La réponse change la solution : changer de filière, de format (alternance) ou seulement de spécialité."},
+    {id:"e3",t:"Lister les passerelles possibles",d:"Réorientation via Parcoursup, admissions parallèles, alternance, master via Mon Master. Vérifiez les dates limites dès maintenant.",l:[U.ps,U.mm,U.alt]},
+    {id:"e4",t:"Tester par un stage, un job ou un service civique",d:"Une expérience de terrain en dit plus long qu’un semestre d’hésitation.",l:[U.sc]},
+    {id:"e5",t:"Sécuriser le financement",d:"Bourse, logement, salaire d’alternance : faites le point avant de changer.",l:[U.et]}],
+   salarie:[
+    {id:"scv",t:"Analyser votre CV",d:"Pour repérer vos acquis et la qualification qui manque pour chaque métier visé.",auto:state.cvDone,go:["Analyser mon CV","#cv"]},
+    {id:"s1",t:"Prendre rendez-vous avec un conseiller en évolution professionnelle",d:"Gratuit, confidentiel, hors de l’entreprise. Votre employeur n’en est pas informé.",l:[U.cep]},
+    {id:"s2",t:"Consulter vos droits à la formation",d:"Connectez-vous à Mon Compte Formation pour connaître le montant disponible.",l:[U.cpf]},
+    {id:"s3",t:"Tester le métier visé",d:"Enquêtes métiers, journée d’observation pendant vos congés, immersion : vérifiez le quotidien réel avant de vous engager.",l:[U.imm]},
+    {id:"s4",t:"Choisir une formation certifiante ou une VAE",d:"Privilégiez les formations inscrites au RNCP. Demandez à l’organisme son taux d’insertion et le contact d’anciens stagiaires.",l:[U.cpf,U.vae]},
+    {id:"s5",t:"Monter le financement et le calendrier",d:"CPF, projet de transition professionnelle, période de reconversion avec l’employeur, démission-reconversion : votre conseiller CEP vous aide à choisir. Ne démissionnez jamais avant d’avoir validé le montage.",l:[U.dem]},
+    {id:"s6",t:"Calculer votre budget de transition",d:"Combien de mois pouvez-vous tenir avec un revenu réduit ? Chiffrez-le noir sur blanc : cela rassure, vous et vos proches."}],
+   demandeur:[
+    {id:"dcv",t:"Analyser votre CV",d:"Pour repérer vos acquis et la qualification qui manque pour chaque métier visé.",auto:state.cvDone,go:["Analyser mon CV","#cv"]},
+    {id:"d1",t:"Parler de votre projet à votre conseiller France Travail",d:"Il peut inscrire la formation dans votre projet personnalisé, condition pour mobiliser certaines aides.",l:[U.ft]},
+    {id:"d2",t:"Faire une immersion en entreprise",d:"D’un jour à un mois, en conservant vos allocations. À demander à votre conseiller.",l:[U.imm]},
+    {id:"d3",t:"Repérer les métiers qui recrutent près de chez vous",d:"Utilisez le filtre « Recrute beaucoup » et les données locales de l’enquête BMO.",l:[["BMO par région","https://statistiques.francetravail.org/bmo/"]]},
+    {id:"d4",t:"Choisir la formation et son financement",d:"CPF (sans participation forfaitaire pour les demandeurs d’emploi), aide individuelle à la formation, formations financées par la Région, alternance.",l:[U.cpf,U.alt]},
+    {id:"d5",t:"Mettre à jour votre CV autour du nouveau projet",d:"Mettez en avant les compétences transférables et l’immersion réalisée."}],
+   independant:[
+    {id:"i1",t:"Prendre rendez-vous avec un conseiller en évolution professionnelle",d:"Les indépendants y ont droit, gratuitement.",l:[U.cep]},
+    {id:"i2",t:"Faire le point sur vos droits à la formation",d:"CPF, et fonds d’assurance formation dont dépend votre activité.",l:[U.cpf]},
+    {id:"i3",t:"Tester la nouvelle activité à petite échelle",d:"Un premier client, une mission courte, une journée d’observation : validez l’envie et le marché avant de basculer."},
+    {id:"i4",t:"Chiffrer la transition",d:"Trésorerie nécessaire, calendrier, statut. Les réseaux d’accompagnement à la création sont gratuits.",l:[U.bpi]}],
+   autre:[
+    {id:"a1",t:"Trouver votre interlocuteur",d:"Moins de 26 ans : la Mission locale. Sinon, France Travail ou un conseiller en évolution professionnelle.",l:[U.ml,U.cep,U.ft]},
+    {id:"a2",t:"Tester un environnement de travail",d:"Immersion professionnelle, bénévolat ou service civique (16 à 25 ans) : une expérience courte redonne des repères et de la confiance.",l:[U.imm,U.sc]},
+    {id:"a3",t:"Faire reconnaître ce que vous savez déjà faire",d:"Expérience bénévole, familiale ou à l’étranger : la VAE peut la transformer en diplôme.",l:[U.vae]},
+    {id:"a4",t:"Choisir une formation et son financement",d:"CPF, formations financées par la Région, alternance.",l:[U.cpf,U.alt]}]
+  };
+  return base.concat(S[sit]||[],[{id:"date",t:"Fixer une date pour la prochaine action",d:"Un projet d’orientation avance par petits pas réguliers. Notez dans votre agenda la prochaine étape, avec une date."}]);
+}
+const KIT=["À quoi ressemble une journée ou une semaine type ?","Qu’est-ce qui vous plaît le plus dans ce métier ? Et le moins ?","Quelles qualités faut-il vraiment pour s’y sentir bien ?","Quel a été votre parcours pour y arriver ? Existe-t-il d’autres chemins ?","Comment le métier évolue-t-il, et comment se passe l’embauche des débutants ?","Si c’était à refaire, que feriez-vous différemment ?","Qui d’autre me conseillez-vous de rencontrer ?"];
+function renderPlan(){
+  const p=$("#plan"), chips=`<div class="vals">${Object.entries(SITUATIONS).map(([k,v])=>`<button class="chip" data-s="${k}" aria-pressed="${state.sit===k}">${v.nom}</button>`).join("")}</div>`;
+  let h=`<span class="eyebrow">Étape 4 · Passer à l’action</span><h2>Mon plan d’action</h2><p class="lede">Une liste courte, dans l’ordre, adaptée à votre situation. Cochez au fur et à mesure : vos coches sont conservées sur cet appareil.</p>${chips}`;
+  if(!state.sit) h+=`<p class="card">Choisissez votre situation ci-dessus pour obtenir votre plan.</p>`;
+  else {
+    const steps=planSteps(state.sit), isDone=s=>s.auto||!!state.checks[state.sit+":"+s.id], n=steps.filter(isDone).length;
+    h+=`<div class="stack" style="gap:8px"><div class="row" style="justify-content:space-between"><b>${n} étape${n>1?"s":""} sur ${steps.length}</b><span class="note">${n===0?"Le premier pas est le plus difficile. Il est aussi le plus court.":n===steps.length?"Sentier parcouru. Bravo, et bonne route !":"Vous avancez. Continuez à votre rythme."}</span></div><div class="progress"><i style="width:${n/steps.length*100}%"></i></div></div>`;
+    if(state.favs.length) h+=`<div class="row"><span class="eyebrow">Mes pistes</span>${state.favs.map(f=>byId(f)?`<button class="chip" data-open="${f}">★ ${byId(f).nom}</button>`:"").join("")}</div>`;
+    h+=`<div>${steps.map(s=>`<div class="step ${isDone(s)?"done":""}"><input type="checkbox" id="ck-${s.id}" data-id="${s.id}" ${isDone(s)?"checked":""} ${s.auto!==undefined&&s.auto?"disabled":""}><div><label for="ck-${s.id}">${s.t}</label><p>${s.d}</p><div class="links">${s.go?`<a href="${s.go[1]}">${s.go[0]} →</a>`:""}${(s.l||[]).map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]} ↗</a>`).join("")}</div></div></div>`).join("")}</div>`;
+    h+=`<div class="row"><button class="btn small" id="copyBilan2">Copier mon bilan complet</button></div>`;
+    h+=`<div class="kit stack" style="gap:8px"><h3>Sept questions à poser à un professionnel</h3><ol id="kitList">${KIT.map(k=>`<li>${k}</li>`).join("")}</ol><div class="row"><button class="btn small" id="copyKit">Copier les questions</button></div></div>`;
+  }
+  p.innerHTML=h;
+  p.querySelectorAll(".vals [data-s]").forEach(b=>b.onclick=()=>{ state.sit=b.dataset.s; save(); renderPlan(); });
+  p.querySelectorAll("input[type=checkbox]").forEach(c=>c.onchange=()=>{ state.checks[state.sit+":"+c.dataset.id]=c.checked; save(); renderPlan(); });
+  p.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openJob(b.dataset.open));
+  const ck=$("#copyKit"); if(ck) ck.onclick=()=>copyText(KIT.map((k,i)=>(i+1)+". "+k).join("\n"),"Questions copiées");
+  const cb=$("#copyBilan2"); if(cb) cb.onclick=()=>copyText(bilan(),"Bilan copié : collez-le dans un document ou un message");
+}
+
+/* ---------- reset ---------- */
+$("#resetAll").onclick=e=>{ const b=e.currentTarget; if(b.dataset.arm){ state=JSON.parse(JSON.stringify(def)); save(); aideF=null; b.textContent="Effacer mes réponses"; delete b.dataset.arm; toast("Réponses effacées"); route(); } else { b.dataset.arm=1; b.textContent="Confirmer l’effacement"; setTimeout(()=>{ if(b.dataset.arm){ delete b.dataset.arm; b.textContent="Effacer mes réponses"; } },4000); } };
+/* ---------- copie, bilan ---------- */
+function copyText(txt,ok){ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(ok)).catch(()=>{ const d=$("#jobDlg"); $("#jobDlgBody").innerHTML=`<div class="row" style="justify-content:space-between"><h2 id="jobTitle" style="font-size:1.4rem">Sélectionnez et copiez</h2><button class="btn small" id="dlgClose">Fermer</button></div><textarea rows="14" readonly>${txt}</textarea>`; $("#dlgClose").onclick=()=>d.close(); if(!d.open) d.showModal(); const t=$("#jobDlgBody textarea"); t.focus(); t.select(); }); }
+function bilan(){
+  const o=["BOUSSOLE MÉTIERS · MON BILAN","Date : "+new Date().toLocaleDateString("fr-FR")];
+  if(state.sit) o.push("Situation : "+SITUATIONS[state.sit].nom);
+  if(state.done){ const s=scores(), t=topLetters();
+    o.push("","PROFIL RIASEC : "+t.slice(0,3).join(""), ...t.map(l=>"- "+PROFILS[l].nom+" : "+s[l]+" %"));
+    if(state.vals.length) o.push("Priorités : "+state.vals.map(v=>VALEURS[v]).join(", "));
+    o.push("","PISTES LES PLUS COMPATIBLES", ...M.map(m=>({m,p:matchJob(m).p})).sort((a,b)=>b.p-a.p).slice(0,8).map(x=>"- "+x.m.nom+" ("+x.p+" %)")); }
+  if(state.favs.length){ o.push("","MES MÉTIERS FAVORIS"); state.favs.map(byId).filter(Boolean).forEach(m=>{ const c=bestPath(m); o.push("- "+m.nom+" · qualification : "+m.q+" · "+TYPES[c[0]].toLowerCase()+" ("+c[2].toLowerCase()+")"+(m.sal?" · "+salTxt(m).toLowerCase():"")); }); }
+  if(state.sit){ o.push("","MON PLAN D’ACTION"); planSteps(state.sit).forEach(s=>o.push((s.auto||state.checks[state.sit+":"+s.id]?"[x] ":"[ ] ")+s.t)); }
+  o.push("","Outil d’aide à la réflexion. À approfondir avec un professionnel de l’orientation (Psy-EN, conseiller en évolution professionnelle : mon-cep.org).");
+  return o.join("\n");
+}
+/* ---------- comparateur ---------- */
+function openCompare(){
+  const ms=state.favs.map(byId).filter(Boolean).slice(0,4), d=$("#jobDlg");
+  if(ms.length<2) return toast("Ajoutez au moins deux favoris (★) pour les comparer");
+  const row=(t,f)=>`<tr><th>${t}</th>${ms.map(m=>`<td>${f(m)}</td>`).join("")}</tr>`;
+  $("#jobDlgBody").innerHTML=`<div class="row" style="justify-content:space-between"><h2 id="jobTitle" style="font-size:1.6rem">Comparer mes favoris</h2><button class="btn small" id="dlgClose">Fermer</button></div>
+  <div class="tblwrap"><table class="cmp"><thead><tr><th></th>${ms.map(m=>`<th>${m.nom}</th>`).join("")}</tr></thead><tbody>
+  ${state.done?row("Compatibilité",m=>`<b>${matchJob(m).p} %</b>`):""}
+  ${row("Secteur",m=>m.sect)}${row("Familles",m=>m.ri.split("").map(l=>PROFILS[l].nom).join(", "))}
+  ${row("Niveau visé",m=>NIVEAUX[m.n])}${row("Qualification",m=>m.q+(m.reg?" (obligatoire)":""))}
+  ${row("Chemins",m=>m.ch.map(c=>TYPES[c[0]]+" : "+c[2].toLowerCase()).join("<br>"))}
+  ${row("Salaire débutant",m=>m.sal?salTxt(m):"Non renseigné")}
+  ${row("Recrutement",m=>BMO[m.id]||"Pas de donnée nationale retenue")}
+  ${row("Atouts",m=>m.vals.map(v=>VALEURS[v]).join(", "))}</tbody></table></div>
+  <p class="note">Jusqu’à quatre favoris. Salaires : fiches Onisep, novembre 2026. Recrutement : France Travail, BMO 2026.</p>`;
+  $("#dlgClose").onclick=()=>d.close(); if(!d.open) d.showModal(); d.scrollTop=0;
+}
+/* ---------- CV ---------- */
+let cvMem="";
+function cvLevel(t){
+  if(/doctorat|\bph\.?d\b/i.test(t)) return 8;
+  if(/master|mast[èe]re|bac\s*\+\s*5|dipl[ôo]me d.ing[ée]nieur|[ée]cole d.ing[ée]nieur/i.test(t)||/\b(MBA|DESS|DEA)\b/.test(t)) return 7;
+  if(/licence|bachelor|bac\s*\+\s*[34]|DN ?MADE|dipl[ôo]me d.[ée]tat d.(infirmier|[ée]ducateur)/i.test(t)||/\b(BUT|DCG)\b/.test(t)) return 6;
+  if(/bac\s*\+\s*2/i.test(t)||/\b(BTS|BTSA|DUT|DEUST)\b/.test(t)) return 5;
+  if(/\bbac\b|baccalaur|brevet professionnel|BPJEPS|BPREA/i.test(t)||/\bBP\b/.test(t)) return 4;
+  if(/\b(CAP|BEP|CAPa)\b/.test(t)) return 3;
+  return 0;
+}
+function hasQ(m,t,n){ const ac=(m.q.match(/\(([A-Z]{3,})\)/)||[])[1]; if(ac&&new RegExp("\\b"+ac+"\\b").test(t)) return true;
+  return nrm(m.q.replace(/\(.*?\)/g,"")).split(/,| ou /).map(x=>x.trim()).some(c=>c.length>=8&&!/^titre professionnel$|^master$|^aucune/.test(c)&&n.includes(c)); }
+function renderCV(){
+  const ta=$("#cvText"); if(!ta.dataset.w){ ta.dataset.w=1;
+    $("#cvGo").onclick=()=>{ cvMem=ta.value.trim(); if(cvMem.length<40) return toast("Collez d’abord le texte de votre CV"); state.cvDone=true; save(); drawCV(); };
+    $("#cvEx").onclick=()=>{ ta.value=CV_EXEMPLE; cvMem=CV_EXEMPLE; drawCV(true); };
+    $("#cvClear").onclick=()=>{ ta.value=""; cvMem=""; drawCV(); };
+    $("#cvFile").onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
+      try{ if(/pdf$/i.test(f.name)||f.type==="application/pdf"){ toast("Lecture du PDF…"); await loadPdf(); const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise; let out="";
+          for(let i=1;i<=pdf.numPages;i++){ const c=await (await pdf.getPage(i)).getTextContent(); out+=c.items.map(x=>x.str+(x.hasEOL?"\n":" ")).join("")+"\n"; } ta.value=out.trim(); }
+        else ta.value=await f.text();
+        if(ta.value.trim().length<40) throw 0; $("#cvGo").click(); }
+      catch(err){ toast("Lecture impossible : copiez-collez le texte de votre CV"); } e.target.value=""; }; }
+  drawCV();
+}
+function loadPdf(){ const B="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/", ld=u=>new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src=B+u; s.onload=ok; s.onerror=ko; document.head.appendChild(s); });
+  return window.pdfjsLib?Promise.resolve():ld("pdf.worker.min.js").then(()=>ld("pdf.min.js")); }
+function drawCV(ex){
+  const out=$("#cvOut");
+  if(!cvMem){ out.innerHTML=`<div class="card stack"><h3>Ce que vous obtiendrez</h3><p>Votre niveau de diplôme repéré, vos compétences transférables, les métiers proches de votre expérience, et pour chaque métier favori : ce que vous avez déjà, la qualification à obtenir et le chemin le plus court (VAE, formation courte, alternance…).</p><p class="note">Pas de CV sous la main ? Essayez avec le CV d’exemple.</p></div>`; return; }
+  const t=cvMem, n=nrm(t), lvl=cvLevel(t), sk=SKILLS.filter(s=>s[1].test(n)), ce=CERTS.filter(c=>c[1].test(n)).map(c=>c[0]);
+  const cnt={}; L.forEach(l=>cnt[l]=0); sk.forEach(s=>s[2].split("").forEach(l=>cnt[l]++)); const cvL=L.filter(l=>cnt[l]).sort((a,b)=>cnt[b]-cnt[a]).slice(0,2);
+  const hits=m=>m.kw.filter(k=>new RegExp("(^|[^a-z])"+nrm(k).trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(n));
+  const near=M.map(m=>({m,h:hits(m)})).filter(x=>x.h.length>=2).sort((a,b)=>b.h.length-a.h.length).slice(0,6);
+  let tg=state.favs.map(byId).filter(Boolean).slice(0,6), src="vos favoris";
+  if(!tg.length&&state.done){ tg=M.map(m=>({m,p:matchJob(m).p})).sort((a,b)=>b.p-a.p).slice(0,3).map(x=>x.m); src="vos trois meilleures pistes du test"; }
+  if(!tg.length){ tg=near.slice(0,3).map(x=>x.m); src="les métiers proches de votre expérience"; }
+  let gap=""; if(state.done&&cvL.length){ const tt=topLetters().slice(0,2); gap = cvL.some(l=>tt.includes(l)) ? `Votre parcours et vos envies se rejoignent sur la famille ${cvL.filter(l=>tt.includes(l)).map(l=>PROFILS[l].nom).join(" et ")} : vous pouvez capitaliser sur votre expérience.` : `Votre CV penche vers ${cvL.map(l=>PROFILS[l].nom).join(" et ")}, alors que votre test met en avant ${tt.map(l=>PROFILS[l].nom).join(" et ")}. Cet écart explique peut-être votre envie de changement : cherchez des métiers qui réutilisent vos acquis au service de ce qui vous attire.`; }
+  const card=m=>{ const h=hits(m), q=hasQ(m,t,n), p=(h.length>=2&&m.ch.find(c=>c[0]==="vae"))||m.ch.find(c=>c[0]==="rec")||m.ch.find(c=>c[0]==="dir")||m.ch[0];
+    return `<article class="card cvcard"><h3>${m.nom}</h3>
+    <div><span class="ok">Ce que vous avez déjà</span><p>${h.length?`Une expérience en lien (mots repérés : ${h.map(x=>x.trim()).join(", ")}).`:"Pas d’expérience directement liée repérée dans le CV. Vos compétences transférables restent des atouts."} ${lvl>=m.n?`Votre niveau de diplôme${lvl?" ("+NIVEAUX[lvl].split(" (")[0]+")":""} suffit pour ce métier ou pour entrer en formation.`:""}</p></div>
+    <div><span class="miss">Ce qu’il pourrait vous manquer</span><p>${q?"Rien d’évident : vous semblez déjà avoir la qualification clé.":m.n===0&&!m.reg?`Aucun diplôme n’est exigé pour débuter. Pour évoluer : ${m.q}.`:`${m.q}${m.reg?", obligatoire pour exercer":", attendu par la plupart des employeurs"}.`} ${!q&&lvl<m.n?`Le métier vise le niveau ${NIVEAUX[m.n].split(" (")[0]}, au-dessus du niveau repéré dans votre CV (${NIVEAUX[lvl].split(" (")[0].toLowerCase()}) : les titres professionnels et la VAE permettent souvent de franchir la marche.`:""}</p></div>
+    ${q?"":`<div><span class="eyebrow">Chemin le plus court pour vous</span><p><b>${TYPES[p[0]]}</b> <span class="tag">${p[2]}</span><br>${p[1]}</p></div>`}
+    <div class="row" style="margin-top:auto"><button class="btn small" data-open="${m.id}">Voir les ${m.ch.length} chemins</button><a class="btn small" href="#aides">Financer</a></div></article>`; };
+  out.innerHTML=`${ex?`<p class="card"><b>Ceci est un CV d’exemple, fictif.</b> Remplacez-le par le vôtre pour obtenir votre analyse.</p>`:""}
+  <div class="stack"><h2 style="font-size:1.6rem">Ce que votre CV met en avant</h2>
+   <div class="row"><span class="chip"><b>Diplôme le plus élevé repéré :</b> ${NIVEAUX[lvl]}</span>${ce.map(c=>`<span class="chip">${c}</span>`).join("")}</div>
+   <div class="row">${sk.length?sk.map(s=>`<span class="tag">${s[0]}</span>`).join(""):`<span class="note">Aucune compétence repérée : détaillez vos missions avec des verbes d’action.</span>`}</div>
+   ${gap?`<p class="card">${gap}</p>`:""}</div>
+  ${near.length?`<div class="stack"><h2 style="font-size:1.6rem">Métiers proches de votre expérience</h2><div class="row">${near.map(x=>`<button class="chip" data-open="${x.m.id}">${x.m.nom}</button>`).join("")}</div></div>`:""}
+  <div class="stack"><h2 style="font-size:1.6rem">Pour vos métiers visés</h2><p class="note">Analyse faite pour ${src}. <label for="cvAdd">Ajouter un métier :</label> <select id="cvAdd" class="sel"><option value="">Choisir…</option>${M.slice().sort((a,b)=>a.nom.localeCompare(b.nom,"fr")).map(m=>`<option value="${m.id}">${m.nom}</option>`).join("")}</select></p>
+   <div class="cvgrid">${tg.map(card).join("")}</div></div>
+  <p class="note">Analyse automatique par mots-clés : elle peut manquer un diplôme écrit de façon inhabituelle ou surestimer une expérience. Elle donne une première lecture, à valider avec un conseiller en évolution professionnelle (gratuit) ou par un bilan de compétences.</p>`;
+  out.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openJob(b.dataset.open));
+  $("#cvAdd").onchange=e=>{ const v=e.target.value; if(v&&!state.favs.includes(v)){ state.favs.push(v); save(); } drawCV(ex); };
+}
+route();
+</script>

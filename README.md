@@ -1,5 +1,7 @@
 # Boussole Métiers · Swipe
 
+Contient aussi la Boussole complète (test, métiers, aides, CV, plan) dans `boussole.html`, reliée à l’'appli swipe.
+
 Découvrir des métiers en faisant glisser des cartes : droite = j'aime, gauche = je passe, ★ = à revoir. 95 métiers, filtres par secteur et niveau, profil RIASEC indicatif. Page unique sans serveur ; les choix restent dans le navigateur.
 
 ## Mettre à jour

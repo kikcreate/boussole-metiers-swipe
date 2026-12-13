@@ -52,6 +52,8 @@ const byId=Object.fromEntries(M.map(m=>[m.id,m]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const seen=()=>new Set([...S.y,...S.n,...S.m]);
 const LV=['Tous','Sans diplôme','CAP / BEP','Bac','Bac+2','Bac+3','Bac+5 et plus','Bac+8 et plus'];
+function mkCode(){const j=JSON.stringify([S.y,S.n,S.m]);return 'BM1-'+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function readCode(s){try{s=String(s).trim();if(s.slice(0,4)!=='BM1-')return null;let b=s.slice(4).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const a=JSON.parse(decodeURIComponent(escape(atob(b))));if(!Array.isArray(a)||a.length!==3)return null;const ok=x=>Array.isArray(x)?x.filter(i=>typeof i==='string'&&byId[i]):[];return{y:ok(a[0]),n:ok(a[1]),m:ok(a[2])}}catch(e){return null}}
 function aff(){const c={};S.y.forEach(i=>{const m=byId[i];m&&[...m.ri].forEach((k,j)=>c[k]=(c[k]||0)+(j?1:2))});return c}
 function sc(m,c){return [...m.ri].reduce((a,k,j)=>a+(c[k]||0)*(j?1:2),0)}
 function profHTML(L){const c={};L.forEach(x=>[...x.ri].forEach((k,j)=>c[k]=(c[k]||0)+(j?1:2)));const p=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3),mx=p[0][1];
@@ -76,7 +78,15 @@ m.innerHTML=L.length||LM.length?`${L.length?profHTML(L):''}<div class="sec">♥ 
 m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.y=S.y.filter(i=>i!==b.dataset.r);S.m=S.m.filter(i=>i!==b.dataset.r);save();render()});
 const rs=document.getElementById('rs');if(rs){rs.onclick=()=>{S={y:[],n:[],m:[]};hist=[];save();queue=pile();render()};
 document.getElementById('cp').onclick=e=>{const t=L.map(x=>'• '+x.nom+' ('+x.sect+', '+x.niv+')').join('\n');navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>e.target.textContent='Copié ✓')};
-}return}
+}
+m.insertAdjacentHTML('beforeend',`<div class="sec">💾 Sauvegarde sans compte</div><p class="hint" style="text-align:left">Copiez le code et gardez-le (message, notes). Sur un autre appareil, collez-le dans « Restaurer » pour retrouver vos choix.</p>
+<div style="text-align:center"><button class="act s" id="bk">Copier mon code</button></div>
+<textarea id="rcode" rows="3" placeholder="Collez ici un code BM1-…" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink);font:inherit"></textarea>
+<div style="text-align:center"><button class="act" id="rst">Restaurer</button></div><div class="hint" id="bmsg"></div>`);
+const bm=x=>document.getElementById('bmsg').textContent=x;
+document.getElementById('bk').onclick=e=>{const c=mkCode();const ta=document.getElementById('rcode');ta.value=c;ta.select();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>bm('Code copié ✓'),()=>bm('Copiez le code affiché ci-dessus.'))};
+document.getElementById('rst').onclick=()=>{const r=readCode(document.getElementById('rcode').value);if(!r){bm('Code non reconnu.');return}S=r;hist=[];save();queue=pile();render()};
+return}
 m.innerHTML=`<div class="filters">${sects.map(s=>`<button class="chip ${s===sect?'on':''}" data-s="${E(s)}">${E(s)}</button>`).join('')}</div>
 <div class="filters">${LV.map(s=>`<button class="chip ${s===lvl?'on':''}" data-l="${E(s)}">${E(s)}</button>`).join('')}</div>
 <div class="prog">${queue.length} métier${queue.length>1?'s':''} à découvrir · ${S.y.length} aimé${S.y.length>1?'s':''}</div><div class="deck" id="deck"></div>

@@ -113,7 +113,7 @@ const sects=['Tous',...new Set(M.map(m=>m.sect))];
 function cardHTML(m){const sk=[...new Set(M.map(x=>x.sect))].indexOf(m.sect);const pr=[...m.ri].map(c=>P[c].nom).join(' · ');
 return `<div class="acc" style="--ac:hsl(${sk*33+140} 45% 40%)"></div><div class="stamp y">J’AIME</div><div class="stamp n">PASSE</div><div class="sect">${E(m.sect)}</div><h2>${E(m.nom)}</h2>
 <div class="tags"><span class="tag">🎓 ${E(m.niv)}</span>${WHY.get(m.id)==='dis'?'<span class="tag dis">🎲 Pour varier</span>':WHY.get(m.id)?`<span class="tag sug">✨ ${E(WHY.get(m.id))}</span>`:''}${m.neu?'<span class="tag new">Nouveau</span>':''}${m.rec?'<span class="tag hot">Recrute beaucoup</span>':''}${m.sal?`<span class="tag">💶 dès ${m.sal.toLocaleString('fr-FR')} € brut/mois</span>`:''}</div>
-<p>${E(m.desc)}</p><div class="lab">Comment y accéder</div><p>${E(m.acces)}</p>
+<p>${E(m.desc)}</p>${m.jour?`<div class="lab">Au quotidien</div><p>${E(m.jour)}</p>`:''}${m.plus?`<div class="lab">Les plus</div><p>${m.plus.map(E).join(' · ')}</p>`:''}${m.cont?`<div class="lab">Les contraintes</div><p>${m.cont.map(E).join(' · ')}</p>`:''}<div class="lab">Comment y accéder</div><p>${E(m.acces)}</p>
 ${m.bmo?`<div class="lab">Marché de l’emploi</div><p>${E(m.bmo)}</p>`:''}
 ${(()=>{const A=myAt();if(!A.y.length)return'';const a=atScore(m,A.y,A.n);return `<div class="lab">Vos atouts : ${a.ok.length} sur ${A.y.length}</div><p>${a.ok.map(k=>'✓ '+E(TL[k])).join(' · ')||'Aucun en commun'}</p>`})()}
 <div class="lab">Profil proche</div><p>${E(pr)}</p>${m.fiche?`<a href="${E(m.fiche)}" target="_blank" rel="noopener" onpointerdown="event.stopPropagation()">Fiche Onisep ↗</a>`:''}`}

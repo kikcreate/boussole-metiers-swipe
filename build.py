@@ -4,15 +4,21 @@ Un seul fichier de données : metiers.json -> "M". Ajouter un métier = un objet
 Les 51 premiers métiers (sans "neu") sont aussi dans les données natives de boussole.tpl.html ; ceux avec "neu":1
 sont injectés dans la Boussole au moment du build, avec des champs dérivés (voir derive()).
 Champs : id nom sect ri n nl niv rec desc acces sal fiche bmo neu ; optionnels : ch (chemins [type,texte,durée], types ini/alt/rec/vae/dir), q (qualification clé), reg (1 = obligatoire
-pour exercer), dur (années), vals (liste), kw (mots-clés CV). Règle : faits lus sur Onisep/France Travail, jamais inventés."""
+pour exercer), dur (années), vals (liste), kw (mots-clés CV).
+"at" (obligatoire) = codes des compétences, traits et conditions de travail du métier, libellés dans J["T"] (tri « Mes atouts »,
+code commun dans atouts.js) ; c'est une estimation de notre part, pas une donnée Onisep. Règle : faits lus sur Onisep/France Travail, jamais inventés."""
 import json,os,re,unicodedata
 d=os.path.dirname(os.path.abspath(__file__))
 J=json.load(open(f'{d}/metiers.json',encoding='utf-8'))
 ids=[m['id'] for m in J['M']]
 assert len(ids)==len(set(ids)),'id en double'
+codes={k for g in J['T']['g'] for k in g[1]}
+for m in J['M']: assert m.get('at') and set(m['at'].split())<=codes,f"champ at absent ou inconnu : {m['id']}"
+esc=lambda o:json.dumps(o,ensure_ascii=False).replace('</','<\\/')
+atouts=open(f'{d}/atouts.js',encoding='utf-8').read().replace('__T__',esc(J['T']))
 # --- swipe
 t=open(f'{d}/template.html',encoding='utf-8').read()
-open(f'{d}/index.html','w',encoding='utf-8').write(t.replace('__DATA__',json.dumps(J,ensure_ascii=False).replace('</','<\\/')))
+open(f'{d}/index.html','w',encoding='utf-8').write(t.replace('__ATOUTS__',atouts).replace('__DATA__',esc({k:v for k,v in J.items() if k!='T'})))
 # --- Boussole
 Q={"boucher":"CAP boucher","sagefemme":"Diplôme d’État de docteur en maïeutique","pharmacien":"Diplôme d’État de docteur en pharmacie","medecin":"Diplôme d’État de docteur en médecine","orthophoniste":"Certificat de capacité d’orthophoniste","opticien":"BTS opticien-lunetier","veterinaire":"Diplôme d’État de docteur vétérinaire","ergo":"Diplôme d’État d’ergothérapeute","webdesigner":"BUT MMI, licence pro webdesign ou DN MADE numérique","chaudronnier":"CAP réalisations industrielles en chaudronnerie ou soudage","dessinateur":"BTS travaux publics, BUT génie civil ou licence pro bâtiment","viticulteur":"BPA ouvrier viticole ou CAPa métiers de l’agriculture","bucheron":"BPA bûcheron, CAPa travaux forestiers ou bac pro forêt","fleuriste":"CAP fleuriste","peintre":"CAP peintre applicateur de revêtements","architecte":"Diplôme d’État d’architecte (+ HMONP pour exercer en libéral)","notaire":"Master de droit notarial + diplôme supérieur de notariat","avocat":"Master 2 en droit + CRFPA + CAPA","acheteur":"Licence pro gestion des achats ou diplôme d’école","patissier":"CAP pâtissier","receptionniste":"CS accueil-réception ou BTS management en hôtellerie-restauration","pilote":"Formation ENAC sur concours ou voie militaire","photographe":"BTS photographie","ebeniste":"CAP ébéniste","illustrateur":"DN MADE graphisme, DNA ou bachelor arts narratifs","policier":"Concours de gardien de la paix","eje":"Diplôme d’État d’éducateur de jeunes enfants (DEEJE)","cm":"BUT information-communication ou licence pro e-marketing","juriste":"Master en droit (affaires, social…)","charpentier":"CAP charpentier bois","ass":"Diplôme d’État d’assistant de service social (DEASS)","manip":"DE ou DTS de manipulateur en électroradiologie","psychomot":"Diplôme d’État de psychomotricien","barman":"CAP commercialisation et services en hôtel-café-restaurant","chocolatier":"CAP chocolaterie-confiserie","expertcompta":"Diplôme d’expertise comptable (DEC)","pnc":"Attestation de formation de personnel navigant commercial (CCA)","bus":"CAP conducteur agent d’accueil en autobus et autocar ou titre professionnel","geometre":"BTS métiers du géomètre-topographe","soigneur":"Formation qualifiante reconnue par les parcs animaliers","eds":"BPJEPS, CS encadrement sportif ou licence STAPS (carte professionnelle)","plp":"Concours CAPLP + master enseignement","securite":"CAP agent de sécurité","chefrayon":"BTS management commercial opérationnel ou BTSA technico-commercial"}
 REG={"sagefemme","pharmacien","medecin","orthophoniste","opticien","veterinaire","ergo","avocat","notaire","expertcompta","eje","ass","manip","psychomot","pnc","policier","pilote","architecte"}
@@ -43,5 +49,5 @@ snippet=f"/* métiers ajoutés depuis metiers.json */\nMETIERS.push(...{dj(rows)
 b=open(f'{d}/boussole.tpl.html',encoding='utf-8').read()
 mk='const M = METIERS.map('
 assert b.count(mk)==1
-open(f'{d}/boussole.html','w',encoding='utf-8').write(b.replace(mk,snippet+mk))
+open(f'{d}/boussole.html','w',encoding='utf-8').write(b.replace(mk,snippet+atouts+f"const AT={dj({m['id']:m['at'] for m in J['M']})};\n"+mk))
 print(len(ids),'métiers ->',len(ids)-len(new),'natifs +',len(new),'injectés dans la Boussole')

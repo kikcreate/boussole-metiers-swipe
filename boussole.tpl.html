@@ -1,3 +1,4 @@
+<!doctype html><html lang="fr"><meta charset="utf-8">
 <title>Boussole Métiers</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1D5B45">
@@ -22,7 +23,7 @@
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55;
   background-image:radial-gradient(circle at 1px 1px,var(--line) 1px,transparent 0);background-size:26px 26px}
-h1,h2,h3,h4{font-family:var(--f-display);line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1,h2,h3,h4{overflow-wrap:break-word;font-family:var(--f-display);line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
 h1{font-size:clamp(2.4rem,6.4vw,4.6rem);font-weight:800;letter-spacing:-.03em}
 h2{font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800}
 h3{font-size:1.25rem;font-weight:600}
@@ -174,7 +175,8 @@ dialog::backdrop{background:rgba(8,19,15,.6)}
 .chemins li{border-left:4px solid var(--forest);padding:2px 0 2px 12px}
 .chemins li.vae{border-color:var(--sun)}.chemins li.dir{border-color:var(--trail)}.chemins li.alt{border-color:var(--sky)}
 .chemins b{font-family:var(--f-display)}
-.chemins .dur{font-family:var(--f-mono);font-size:.74rem;color:var(--muted);margin-left:6px;white-space:nowrap}
+.chemins .dur{font-family:var(--f-mono);font-size:.74rem;color:var(--muted);margin-left:6px}
+@media (max-width:400px){.hero h1 em{white-space:normal}}
 .tblwrap{overflow-x:auto}
 table.cmp{border-collapse:collapse;width:100%;font-size:.93rem}
 table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;min-width:150px}
@@ -848,7 +850,7 @@ let state = Object.assign({}, def);
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
 const M = METIERS.map(m => ({id:m[0], nom:m[1], sect:m[2], ri:m[3], niv:m[4], dur:m[5], vals:m[6], rec:!!m[7], desc:m[8], acces:m[9], n:X[m[0]][0], reg:!!X[m[0]][1], q:X[m[0]][2], kw:X[m[0]][3], ch:X[m[0]][4], sal:SAL[m[0]]||null, at:AT[m[0]].split(" ")}));
-atInit(M); state.at=atClean(state.at,TL); state.no=atClean(state.no,TN);
+atInit(M); state.favs=unalias(state.favs); state.at=atClean(state.at,TL); state.no=atClean(state.no,TN);
 const youth = () => ["collegien","lyceen","etudiant"].includes(state.sit);
 const nrm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’`]/g,"'");
 const salTxt = m => m.sal ? "À partir de "+m.sal[0].toLocaleString("fr-FR")+" € brut par mois"+(m.sal[0]<=1868?" (niveau du Smic)":"") : "";
@@ -888,6 +890,7 @@ function why(m, r){
 const VIEWS=["accueil","test","atouts","metiers","aides","cv","plan"];
 function route(){
   let v=(location.hash||"#accueil").slice(1); if(!VIEWS.includes(v)) v="accueil";
+  if($("#jobDlg").open) $("#jobDlg").close();
   VIEWS.forEach(n=>{ $("#v-"+n).hidden = n!==v; });
   document.querySelectorAll("[data-nav]").forEach(a=>{ if(a.dataset.nav===v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   ({accueil:renderHome,test:renderQuiz,atouts:renderAtouts,metiers:renderJobs,aides:renderAides,cv:renderCV,plan:renderPlan})[v]();
@@ -1027,7 +1030,7 @@ const F0={q:"",sect:"",dur:9,rec:false,fav:false,fam:"",niv:9,acc:"",val:"",sort
 let F=Object.assign({},F0);
 const SORTS={pert:"Compatibilité avec mon profil",atouts:"Mes atouts (compétences, personnalité)",az:"Ordre alphabétique",dur:"Formation la plus courte",niv:"Niveau de diplôme croissant",sal:"Salaire débutant décroissant",rec:"Recrutement d’abord",sect:"Secteur",fam:"Famille d’intérêts"};
 function bestPath(m){ const o=youth()?["ini","alt","dir","rec"]:["rec","dir","vae","alt","ini"]; for(const t of o){ const c=m.ch.find(c=>c[0]===t); if(c) return c; } return m.ch[0]; }
-function toggleFav(id){ const k=state.favs.indexOf(id); if(k>=0) state.favs.splice(k,1); else state.favs.push(id); save(); toast(k>=0?"Retiré des favoris":"Ajouté à vos favoris"); }
+function toggleFav(id){ const k=state.favs.indexOf(id); if(k>=0) state.favs.splice(k,1); else state.favs.push(id); save(); if(k>=0) try{ const s=JSON.parse(localStorage.getItem("bm_swipe_v1")||"{}"); if(Array.isArray(s.y)&&s.y.includes(id)){ s.y=s.y.filter(i=>i!==id); localStorage.setItem("bm_swipe_v1",JSON.stringify(s)); } }catch(e){} toast(k>=0?"Retiré des favoris":"Ajouté à vos favoris"); }
 function renderJobs(){
   const sel=$("#fsect");
   if(!sel.options.length){ sel.innerHTML=`<option value="">Tous les secteurs</option>`+[...new Set(M.map(m=>m.sect))].sort().map(s=>`<option>${s}</option>`).join("");
@@ -1067,7 +1070,7 @@ function openJob(id){
   <p>${m.desc}</p>
   <div><h4>Intérêts mobilisés</h4><p>${m.ri.split("").map(l=>PROFILS[l].nom+" ("+PROFILS[l].court.toLowerCase()+")").join(" · ")}</p></div>
   <div><h4>Atouts utiles dans ce métier</h4><div class="row" style="gap:6px">${m.at.map(k=>`<span class="tag${state.at.includes(k)?" ok":""}">${state.at.includes(k)?"✓ ":""}${TL[k]}</span>`).join("")}</div><p class="note">${state.at.length?"✓ = coché dans « Mes atouts ». ":""}Estimation indicative.</p></div>
-  <div><h4>${m.ch.length} chemins pour y arriver</h4><ul class="chemins">${m.ch.map(c=>`<li class="${c[0]}"><b>${TYPES[c[0]]}</b><span class="dur">${c[2]}</span><br>${c[1]}</li>`).join("")}</ul></div>
+  <div><h4>${m.ch.length>1?m.ch.length+" chemins":"Le chemin"} pour y arriver</h4><ul class="chemins">${m.ch.map(c=>`<li class="${c[0]}"><b>${TYPES[c[0]]}</b><span class="dur">${c[2]}</span><br>${c[1]}</li>`).join("")}</ul></div>
   <div class="row" style="gap:24px;align-items:flex-start"><div><h4>Qualification clé</h4><p>${m.q}${m.reg?" <span class=\"tag\">Obligatoire pour exercer</span>":""}</p></div><div><h4>Niveau visé</h4><p>${NIVEAUX[m.n]}</p></div></div>
   ${sal?`<div><h4>Salaire débutant indicatif</h4><p>${salTxt(m)}. <span class="note">Source : Onisep${sal[1]?", fiche d’un métier voisin":""}, novembre 2026. Variable selon le lieu, l’employeur et le statut.</span></p></div>`:""}
   ${BMO[id]?`<div><h4>Marché de l’emploi</h4><p>${BMO[id]} <a href="https://statistiques.francetravail.org/bmo/" target="_blank" rel="noopener">Source : France Travail, BMO 2026</a></p></div>`:""}
@@ -1243,7 +1246,7 @@ function drawCV(ex){
     <div><span class="ok">Ce que vous avez déjà</span><p>${h.length?`Une expérience en lien (mots repérés : ${h.map(x=>x.trim()).join(", ")}).`:"Pas d’expérience directement liée repérée dans le CV. Vos compétences transférables restent des atouts."} ${lvl>=m.n?`Votre niveau de diplôme${lvl?" ("+NIVEAUX[lvl].split(" (")[0]+")":""} suffit pour ce métier ou pour entrer en formation.`:""}</p></div>
     <div><span class="miss">Ce qu’il pourrait vous manquer</span><p>${q?"Rien d’évident : vous semblez déjà avoir la qualification clé.":m.n===0&&!m.reg?`Aucun diplôme n’est exigé pour débuter. Pour évoluer : ${m.q}.`:`${m.q}${m.reg?", obligatoire pour exercer":", attendu par la plupart des employeurs"}.`} ${!q&&lvl<m.n?`Le métier vise le niveau ${NIVEAUX[m.n].split(" (")[0]}, au-dessus du niveau repéré dans votre CV (${NIVEAUX[lvl].split(" (")[0].toLowerCase()}) : les titres professionnels et la VAE permettent souvent de franchir la marche.`:""}</p></div>
     ${q?"":`<div><span class="eyebrow">Chemin le plus court pour vous</span><p><b>${TYPES[p[0]]}</b> <span class="tag">${p[2]}</span><br>${p[1]}</p></div>`}
-    <div class="row" style="margin-top:auto"><button class="btn small" data-open="${m.id}">Voir les ${m.ch.length} chemins</button><a class="btn small" href="#aides">Financer</a></div></article>`; };
+    <div class="row" style="margin-top:auto"><button class="btn small" data-open="${m.id}">${m.ch.length>1?`Voir les ${m.ch.length} chemins`:"Voir le chemin d’accès"}</button><a class="btn small" href="#aides">Financer</a></div></article>`; };
   out.innerHTML=`${ex?`<p class="card"><b>Ceci est un CV d’exemple, fictif.</b> Remplacez-le par le vôtre pour obtenir votre analyse.</p>`:""}
   <div class="stack"><h2 style="font-size:1.6rem">Ce que votre CV met en avant</h2>
    <div class="row"><span class="chip"><b>Diplôme le plus élevé repéré :</b> ${NIVEAUX[lvl]}</span>${ce.map(c=>`<span class="chip">${c}</span>`).join("")}</div>

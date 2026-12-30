@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1D5B45"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boussole Métiers · Swipe</title>
-<meta name="claude:search" content="Application de découverte de métiers façon cartes à faire glisser : droite pour aimer, gauche pour passer, étoile pour revoir plus tard. 95 fiches métiers avec formation, salaire de départ et marché de l'emploi, filtres par secteur et niveau d'études, profil RIASEC calculé à partir des métiers aimés. Style vert sobre, mobile d'abord.">
+<meta name="claude:search" content="Application de découverte de métiers façon cartes à faire glisser : droite pour aimer, gauche pour passer, étoile pour revoir plus tard. 194 fiches métiers avec formation, salaire de départ et marché de l'emploi, filtres par secteur et niveau d'études, profil RIASEC calculé à partir des métiers aimés. Style vert sobre, mobile d'abord.">
 <style>
 :root{--bg:#EEF2EE;--card:#fff;--ink:#12241D;--muted:#55665E;--line:#CFD9D2;--forest:#1D5B45;--soft:#DCEBE3;--no:#C9302A;--sun:#E9B824}
 @media(prefers-color-scheme:dark){:root{--bg:#0E1915;--card:#16261F;--ink:#E8F0EB;--muted:#9DB0A6;--line:#28392F;--forest:#3FA37F;--soft:#1B3329;--no:#FF6B5E;--sun:#F3CB4E}}
@@ -41,7 +41,7 @@ footer{text-align:center;font-size:.75rem;color:var(--muted);padding:10px 16px 1
 </style></head><body>
 <header><h1>🧭 Boussole · Swipe</h1><nav style="flex-wrap:wrap;justify-content:flex-end"><a class="chip" href="boussole.html" style="text-decoration:none">🧭 Boussole</a><a class="chip" href="guide.html" style="text-decoration:none" aria-label="Guide d’utilisation">❔</a><button id="t-d" class="on">Découvrir</button><button id="t-l">❤ Mes choix (<span id="cnt">0</span>)</button></nav></header>
 <main id="m"></main>
-<footer>Données : Onisep, CIDJ, enquête BMO 2026 (France Travail) ; fiches des 144 métiers « Nouveau » lues sur Onisep le 13/12/2026, les autres au 15/11/2026. Salaires : montants de départ bruts mensuels indicatifs. Rien n’est envoyé : vos choix restent dans votre navigateur.</footer>
+<footer>Données : Onisep, CIDJ, enquête BMO 2026 (France Travail) ; fiches des 143 métiers « Nouveau » lues sur Onisep le 13/12/2026, les autres au 15/11/2026. Salaires : montants de départ bruts mensuels indicatifs. Rien n’est envoyé : vos choix restent dans votre navigateur.</footer>
 <script>
 __ATOUTS__
 const D=__DATA__;const M=D.M,P=D.P;
@@ -55,8 +55,11 @@ const seen=()=>new Set([...S.y,...S.n,...S.m]);
 const LV=['Tous','Sans diplôme','CAP / BEP','Bac','Bac+2','Bac+3','Bac+5 et plus','Bac+8 et plus'];
 const BK='boussole.v1';
 const rdB=()=>{try{return JSON.parse(localStorage.getItem(BK)||'{}')||{}}catch(e){return{}}};
-function fav(id,on){const m=byId[id];if(!m||m.neu)return;const b=rdB();let f=Array.isArray(b.favs)?b.favs:[];const has=f.includes(id);if(on&&!has)f.push(id);else if(!on&&has)f=f.filter(x=>x!==id);else return;b.favs=f;try{localStorage.setItem(BK,JSON.stringify(b))}catch(e){}}
-function importFavs(){const f=rdB().favs;if(!Array.isArray(f))return;let ch=false;f.forEach(id=>{if(byId[id]&&!byId[id].neu&&!S.y.includes(id)){S.y.push(id);S.n=S.n.filter(x=>x!==id);S.m=S.m.filter(x=>x!==id);ch=true}});if(ch)save()}
+function fav(id,on){const m=byId[id];if(!m)return;const b=rdB();let f=Array.isArray(b.favs)?b.favs:[];const has=f.includes(id);if(on&&!has)f.push(id);else if(!on&&has)f=f.filter(x=>x!==id);else return;b.favs=f;try{localStorage.setItem(BK,JSON.stringify(b))}catch(e){}}
+function importFavs(){['y','n','m'].forEach(k=>S[k]=unalias(S[k]));
+/* rattrapage unique : les métiers « Nouveau » aimés avant la correction n'étaient pas copiés dans les favoris */
+try{if(!localStorage.getItem('bm_favfix')){S.y.forEach(id=>fav(id,true));localStorage.setItem('bm_favfix','1')}}catch(e){}
+const f=unalias(rdB().favs);let ch=false;f.forEach(id=>{if(byId[id]&&!S.y.includes(id)){S.y.push(id);S.n=S.n.filter(x=>x!==id);S.m=S.m.filter(x=>x!==id);ch=true}});if(ch)save()}
 function mkCode(){const j=JSON.stringify([S.y,S.n,S.m,rdB()]);return 'BM2-'+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function readCode(s){try{s=String(s).trim();const v=s.slice(0,4);if(v!=='BM1-'&&v!=='BM2-')return null;let b=s.slice(4).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const a=JSON.parse(decodeURIComponent(escape(atob(b))));if(!Array.isArray(a)||a.length<3)return null;const ok=x=>Array.isArray(x)?x.filter(i=>typeof i==='string'&&byId[i]):[];const r={y:ok(a[0]),n:ok(a[1]),m:ok(a[2])};if(a[3]&&typeof a[3]==='object'&&!Array.isArray(a[3]))r.b=a[3];return r}catch(e){return null}}
 const PD={R:{t:'Vous aimez le concret : fabriquer, réparer, bouger, voir le résultat de votre travail.',e:'ateliers, chantiers, extérieur, machines',f:'habileté manuelle, sens pratique, endurance'},
@@ -134,7 +137,7 @@ m.insertAdjacentHTML('beforeend',`<div class="sec">💾 Sauvegarde sans compte</
 <div style="text-align:center"><button class="act" id="rst">Restaurer</button></div><div class="hint" id="bmsg"></div>`);
 const bm=x=>document.getElementById('bmsg').textContent=x;
 document.getElementById('bk').onclick=e=>{const c=mkCode();const ta=document.getElementById('rcode');ta.value=c;ta.select();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>bm('Code copié ✓'),()=>bm('Copiez le code affiché ci-dessus.'))};
-document.getElementById('rst').onclick=()=>{const r=readCode(document.getElementById('rcode').value);if(!r){bm('Code non reconnu.');return}const bb=r.b;delete r.b;S=r;if(bb)try{localStorage.setItem(BK,JSON.stringify(bb))}catch(e){}hist=[];save();queue=pile();render()};
+document.getElementById('rst').onclick=()=>{const r=readCode(document.getElementById('rcode').value);if(!r){bm('Code non reconnu.');return}const bb=r.b;delete r.b;S=r;if(bb)try{localStorage.setItem(BK,JSON.stringify(bb))}catch(e){}hist=[];S.y.forEach(i=>fav(i,true));importFavs();save();queue=pile();render()};
 return}
 const na=myAt().y.length;m.innerHTML=`<a class="chip${na?' on':''}" href="boussole.html#atouts" style="text-decoration:none;align-self:center;margin:2px 0 6px">${na?`🎯 Trié selon vos ${na} atout${na>1?'s':''} · modifier`:'🎯 Trier selon mes compétences et ma personnalité'}</a><div class="filters">${sects.map(s=>`<button class="chip ${s===sect?'on':''}" data-s="${E(s)}">${E(s)}</button>`).join('')}</div>
 <div class="filters">${LV.map(s=>`<button class="chip ${s===lvl?'on':''}" data-l="${E(s)}">${E(s)}</button>`).join('')}</div>

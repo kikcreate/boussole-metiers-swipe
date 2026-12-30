@@ -35,13 +35,13 @@ main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:0 16px 20px;display
 .empty{text-align:center;padding:40px 10px;color:var(--muted)}.big{font-size:1.1rem;color:var(--ink);margin-bottom:12px}
 .act{border:0;background:var(--forest);color:#fff;border-radius:99px;padding:10px 18px;font:inherit;cursor:pointer;margin:4px}
 .act.s{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}.tag.new{background:var(--no);color:#fff}.tag.sug{background:var(--forest);color:#fff}.tag.dis{background:transparent;border:1px dashed var(--muted);color:var(--muted)}.pf{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}.pf h4{margin:0 0 4px}.pf p{margin:4px 0;font-size:.9rem}.code{font-size:1.6rem;font-weight:800;letter-spacing:.1em;color:var(--forest)}.mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mini button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:99px;padding:4px 10px;font:inherit;font-size:.82rem;cursor:pointer}.b-m{color:var(--sun);border-color:var(--sun)!important}.bar{height:8px;border-radius:99px;background:var(--soft);margin:3px 0 8px}.bar i{display:block;height:100%;border-radius:99px;background:var(--forest)}.sec{font-weight:700;margin:16px 0 6px}.acc{position:absolute;left:0;right:0;top:0;height:7px;background:var(--ac);border-radius:22px 22px 0 0;pointer-events:none}.btns button:active{animation:pop .3s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}.tag.sug{background:var(--forest);color:#fff}.tag.dis{background:transparent;border:1px dashed var(--muted);color:var(--muted)}.pf{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}.pf h4{margin:0 0 4px}.pf p{margin:4px 0;font-size:.9rem}.code{font-size:1.6rem;font-weight:800;letter-spacing:.1em;color:var(--forest)}.mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mini button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:99px;padding:4px 10px;font:inherit;font-size:.82rem;cursor:pointer}.b-m{color:var(--sun);border-color:var(--sun)!important}.bar{height:8px;border-radius:99px;background:var(--soft);margin:3px 0 8px}.bar i{display:block;height:100%;border-radius:99px;background:var(--forest)}.sec{font-weight:700;margin:16px 0 6px}.acc{position:absolute;left:0;right:0;top:0;height:7px;background:var(--ac);border-radius:22px 22px 0 0;pointer-events:none}.btns button:active{animation:pop .3s}
 footer{text-align:center;font-size:.75rem;color:var(--muted);padding:10px 16px 16px}
 .prof{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.pb{flex:1 1 45%;background:var(--soft);border-radius:10px;padding:6px 10px;font-size:.85rem}
 </style></head><body>
 <header><h1>🧭 Boussole · Swipe</h1><nav style="flex-wrap:wrap;justify-content:flex-end"><a class="chip" href="boussole.html" style="text-decoration:none">🧭 Boussole</a><a class="chip" href="guide.html" style="text-decoration:none" aria-label="Guide d’utilisation">❔</a><button id="t-d" class="on">Découvrir</button><button id="t-l">❤ Mes choix (<span id="cnt">0</span>)</button></nav></header>
 <main id="m"></main>
-<footer>Données : Onisep, CIDJ, enquête BMO 2026 (France Travail) ; fiches des 143 métiers « Nouveau » lues sur Onisep le 13/12/2026, les autres au 15/11/2026. Salaires : montants de départ bruts mensuels indicatifs. Rien n’est envoyé : vos choix restent dans votre navigateur.</footer>
+<footer>Données : Onisep, CIDJ, enquête BMO 2026 (France Travail) ; fiches lues sur Onisep entre le 15/11/2026 et le 13/12/2026. Salaires : montants de départ bruts mensuels indicatifs. Rien n’est envoyé : vos choix restent dans votre navigateur.</footer>
 <script>
 __ATOUTS__
 const D=__DATA__;const M=D.M,P=D.P;
@@ -57,7 +57,7 @@ const BK='boussole.v1';
 const rdB=()=>{try{return JSON.parse(localStorage.getItem(BK)||'{}')||{}}catch(e){return{}}};
 function fav(id,on){const m=byId[id];if(!m)return;const b=rdB();let f=Array.isArray(b.favs)?b.favs:[];const has=f.includes(id);if(on&&!has)f.push(id);else if(!on&&has)f=f.filter(x=>x!==id);else return;b.favs=f;try{localStorage.setItem(BK,JSON.stringify(b))}catch(e){}}
 function importFavs(){['y','n','m'].forEach(k=>S[k]=unalias(S[k]));
-/* rattrapage unique : les métiers « Nouveau » aimés avant la correction n'étaient pas copiés dans les favoris */
+/* rattrapage unique : les métiers ajoutés depuis metiers.json et aimés avant la correction n'étaient pas copiés dans les favoris */
 try{if(!localStorage.getItem('bm_favfix')){S.y.forEach(id=>fav(id,true));localStorage.setItem('bm_favfix','1')}}catch(e){}
 const f=unalias(rdB().favs);let ch=false;f.forEach(id=>{if(byId[id]&&!S.y.includes(id)){S.y.push(id);S.n=S.n.filter(x=>x!==id);S.m=S.m.filter(x=>x!==id);ch=true}});if(ch)save()}
 function mkCode(){const j=JSON.stringify([S.y,S.n,S.m,rdB()]);return 'BM2-'+btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -77,13 +77,14 @@ const WHY=new Map();
 function reason(m){const L=S.y.map(i=>byId[i]).filter(Boolean);const same=L.filter(x=>x.sect===m.sect&&x.ri[0]===m.ri[0]);if(same.length)return 'Proche de « '+same[same.length-1].nom+' »';
 const w=prefs();const k=[...m.ri].sort((a,b)=>(w.r[b]||0)-(w.r[a]||0))[0];if((w.r[k]||0)>0)return 'Pour votre côté '+P[k].nom;const s=L.find(x=>x.sect===m.sect);return s?'Secteur que vous aimez':'Suggéré pour vous'}
 /* réordonne la pile après chaque choix : les métiers les plus proches de vos goûts d'abord, 1 carte sur 5 au hasard pour varier */
-/* atouts cochés dans la Boussole : ils pèsent dans l'ordre des cartes, dès la première */
 atInit(M);const myAt=()=>{const b=rdB();return{y:atClean(b.at,TL),n:atClean(b.no,TN)}};
-function adapt(l){WHY.clear();const A=myAt(),hasA=A.y.length>0;if(S.y.length<2&&!hasA)return l;const w=prefs(),q=hasA?6/A.y.length*(1+S.y.length/8):0;
-const k=new Map(l.map(m=>[m.id,(S.y.length<2?0:sc(m,w))+(hasA?q*atScore(m,A.y,A.n).s:0)+Math.random()*.6]));
+/* score unique « pour vous », le même que dans la Boussole (le résultat du test y est calculé, puis lu ici) */
+function score(){const A=myAt();let t=null;try{t=JSON.parse(localStorage.getItem('bm_test')||'null')}catch(e){}return pourVous(M,{test:t&&typeof t==='object'?t:null,at:A.y,no:A.n,y:S.y,n:S.n,r:S.m})}
+let FY=null;
+function adapt(l){WHY.clear();FY=score();if(!FY)return l;const k=new Map(l.map(m=>[m.id,FY.get(m.id).p+Math.random()*5]));
 const top=l.slice().sort((a,b)=>k.get(b.id)-k.get(a.id));const n=top.length,out=[],low=shuffle(top.slice(Math.ceil(n/2)));const used=new Set();let t=0;
 while(out.length<n){if(out.length%5===4&&low.length){const x=low.pop();if(!used.has(x.id)){used.add(x.id);out.push(x);WHY.set(x.id,'dis');continue}}
-while(t<n&&used.has(top[t].id))t++;if(t>=n){const x=low.pop();if(!x)break;if(!used.has(x.id)){used.add(x.id);out.push(x)}continue}const x=top[t++];used.add(x.id);out.push(x);WHY.set(x.id,S.y.length<2?'':reason(x))}
+while(t<n&&used.has(top[t].id))t++;if(t>=n){const x=low.pop();if(!x)break;if(!used.has(x.id)){used.add(x.id);out.push(x)}continue}const x=top[t++];used.add(x.id);out.push(x);WHY.set(x.id,S.y.length<GMIN?'':reason(x))}
 return out}
 function profHTML(L){const w=prefs(),LN=S.n.map(i=>byId[i]).filter(Boolean);const tot=w.n;
 const lk={},sn_={};'RIASEC'.split('').forEach(k=>{lk[k]=0;sn_[k]=0});
@@ -95,7 +96,7 @@ const cnt=(A,f)=>{const o={};A.forEach(x=>{const v=f(x);o[v]=(o[v]||0)+1});retur
 const sy=cnt(L,x=>x.sect).slice(0,3),sn=cnt(LN,x=>x.sect).filter(x=>!sy.some(y=>y[0]===x[0])).slice(0,2);
 const lv=cnt(L,x=>x.nl).sort((a,b)=>LVS.indexOf(a[0])-LVS.indexOf(b[0]));
 const sal=L.map(x=>x.sal).filter(Boolean).sort((a,b)=>a-b),med=sal.length?sal[sal.length>>1]:0;
-const sn2=seen(),sugg=M.filter(m=>!sn2.has(m.id)).map(m=>[m,sc(m,w)]).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
+const sn2=seen(),fy=score(),sugg=M.filter(m=>!sn2.has(m.id)).map(m=>[m,fy?fy.get(m.id).p:sc(m,w)]).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
 const k1=ord[0][0],k2=ord[1][0];
 return `<div class="sec">Votre profil (indicatif, modèle RIASEC)</div>
 <div class="pf"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="code">${code||'?'}</div><small>${code.split('').map(k=>P[k].nom).join(' · ')}</small></div><span class="tag">${conf[0]}</span></div><p class="hint" style="text-align:left;margin:6px 0 0">${conf[1]} Calculé à partir de vos ♥ (et, en moins, de vos ✕) : une piste de réflexion, pas un verdict.</p></div>
@@ -112,7 +113,7 @@ importFavs();let queue=pile();
 const sects=['Tous',...new Set(M.map(m=>m.sect))];
 function cardHTML(m){const sk=[...new Set(M.map(x=>x.sect))].indexOf(m.sect);const pr=[...m.ri].map(c=>P[c].nom).join(' · ');
 return `<div class="acc" style="--ac:hsl(${sk*33+140} 45% 40%)"></div><div class="stamp y">J’AIME</div><div class="stamp n">PASSE</div><div class="sect">${E(m.sect)}</div><h2>${E(m.nom)}</h2>
-<div class="tags"><span class="tag">🎓 ${E(m.niv)}</span>${WHY.get(m.id)==='dis'?'<span class="tag dis">🎲 Pour varier</span>':WHY.get(m.id)?`<span class="tag sug">✨ ${E(WHY.get(m.id))}</span>`:''}${m.neu?'<span class="tag new">Nouveau</span>':''}${m.rec?'<span class="tag hot">Recrute beaucoup</span>':''}${m.sal?`<span class="tag">💶 dès ${m.sal.toLocaleString('fr-FR')} € brut/mois</span>`:''}</div>
+<div class="tags"><span class="tag">🎓 ${E(m.niv)}</span>${WHY.get(m.id)==='dis'?'<span class="tag dis">🎲 Pour varier</span>':WHY.get(m.id)?`<span class="tag sug">✨ ${E(WHY.get(m.id))}</span>`:''}${FY?`<span class="tag">🎯 ${FY.get(m.id).p} % pour vous</span>`:''}${m.rec?'<span class="tag hot">Recrute beaucoup</span>':''}${m.sal?`<span class="tag">💶 dès ${m.sal.toLocaleString('fr-FR')} € brut/mois</span>`:''}</div>
 <p>${E(m.desc)}</p><div class="lab">Comment y accéder</div><p>${E(m.acces)}</p>
 ${m.bmo?`<div class="lab">Marché de l’emploi</div><p>${E(m.bmo)}</p>`:''}
 ${(()=>{const A=myAt();if(!A.y.length)return'';const a=atScore(m,A.y,A.n);return `<div class="lab">Vos atouts : ${a.ok.length} sur ${A.y.length}</div><p>${a.ok.map(k=>'✓ '+E(TL[k])).join(' · ')||'Aucun en commun'}</p>`})()}
@@ -137,9 +138,9 @@ m.insertAdjacentHTML('beforeend',`<div class="sec">💾 Sauvegarde sans compte</
 <div style="text-align:center"><button class="act" id="rst">Restaurer</button></div><div class="hint" id="bmsg"></div>`);
 const bm=x=>document.getElementById('bmsg').textContent=x;
 document.getElementById('bk').onclick=e=>{const c=mkCode();const ta=document.getElementById('rcode');ta.value=c;ta.select();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>bm('Code copié ✓'),()=>bm('Copiez le code affiché ci-dessus.'))};
-document.getElementById('rst').onclick=()=>{const r=readCode(document.getElementById('rcode').value);if(!r){bm('Code non reconnu.');return}const bb=r.b;delete r.b;S=r;if(bb)try{localStorage.setItem(BK,JSON.stringify(bb))}catch(e){}hist=[];S.y.forEach(i=>fav(i,true));importFavs();save();queue=pile();render()};
+document.getElementById('rst').onclick=()=>{const r=readCode(document.getElementById('rcode').value);if(!r){bm('Code non reconnu.');return}try{localStorage.removeItem('bm_test')}catch(e){}const bb=r.b;delete r.b;S=r;if(bb)try{localStorage.setItem(BK,JSON.stringify(bb))}catch(e){}hist=[];S.y.forEach(i=>fav(i,true));importFavs();save();queue=pile();render()};
 return}
-const na=myAt().y.length;m.innerHTML=`<a class="chip${na?' on':''}" href="boussole.html#atouts" style="text-decoration:none;align-self:center;margin:2px 0 6px">${na?`🎯 Trié selon vos ${na} atout${na>1?'s':''} · modifier`:'🎯 Trier selon mes compétences et ma personnalité'}</a><div class="filters">${sects.map(s=>`<button class="chip ${s===sect?'on':''}" data-s="${E(s)}">${E(s)}</button>`).join('')}</div>
+const na=myAt().y.length;m.innerHTML=`<a class="chip${na?' on':''}" href="boussole.html#atouts" style="text-decoration:none;align-self:center;margin:2px 0 6px">${na?`🎯 ${na} atout${na>1?'s':''} pris en compte · modifier`:'🎯 Trier selon mes compétences et ma personnalité'}</a><div class="filters">${sects.map(s=>`<button class="chip ${s===sect?'on':''}" data-s="${E(s)}">${E(s)}</button>`).join('')}</div>
 <div class="filters">${LV.map(s=>`<button class="chip ${s===lvl?'on':''}" data-l="${E(s)}">${E(s)}</button>`).join('')}</div>
 <div class="prog">${queue.length} métier${queue.length>1?'s':''} à découvrir · ${S.y.length} aimé${S.y.length>1?'s':''}</div><div class="deck" id="deck"></div>
 <div class="btns"><button class="b-n" id="bn" aria-label="Passer">✕</button><button class="b-m" id="bm" aria-label="À revoir plus tard">★</button><button class="b-y" id="by" aria-label="J’aime">♥</button></div><div class="btns" style="padding:0"><button class="b-u" id="bu" aria-label="Annuler">↶</button></div><div class="hint">Glissez, ou ← → ↑ (★ = à revoir plus tard) et retour arrière</div>`;

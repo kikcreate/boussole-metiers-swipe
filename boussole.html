@@ -326,6 +326,7 @@ footer .wrap{display:flex;flex-direction:column;gap:8px}
   <span class="eyebrow">Étape 1 bis · Partir de soi</span>
   <h2>Mes atouts</h2>
   <p class="lede">Cochez ce qui vous ressemble : les métiers se classent aussitôt, en commençant par ceux qui utilisent le plus de vos atouts. Choisissez-en plutôt 5 à 8.</p>
+  <div id="atSug"></div>
   <div class="stack" id="atPick" style="gap:26px"></div>
   <div class="row atbar"><span id="atCount" role="status"></span><span class="row" style="gap:8px"><button class="btn small" id="atClear">Effacer</button><button class="btn primary small" id="atGo">Voir mes pistes</button></span></div>
   <div class="stack" id="atRes" style="scroll-margin-top:130px"></div>
@@ -866,6 +867,21 @@ function atInit(all){all.forEach(m=>atList(m).forEach(k=>TRARE[k]=(TRARE[k]||0)+
 /* ok = atouts retrouvés, ko = points à éviter présents. Classement : ok moins ko ; à égalité, les atouts rares départagent. */
 function atScore(m,yes,no){const a=atList(m),ok=yes.filter(k=>a.includes(k)),ko=no.filter(k=>a.includes(k));
 const tie=ok.reduce((s,k)=>s+1/(TRARE[k]||1)+(a.indexOf(k)<3?.02:0),0);return{ok,ko,s:ok.length-ko.length+Math.min(.9,tie)}}
+/* Score unique « pour vous » (0-100), commun aux deux pages : moyenne pondérée des sources disponibles.
+   test = questionnaire, atouts = cases cochées, goûts = métiers aimés / à revoir / refusés (dès GMIN aimés). */
+const GMIN=3,SRCN={test:'Test',at:'Atouts',go:'Goûts'},SRCW={test:1,at:1,go:.8};
+function gouts(all,y,n,r){y=y.filter(i=>all.some(m=>m.id===i));if(y.length<GMIN)return null;
+const f=m=>[...[...m.ri].map((k,j)=>['r'+k,j?.5:1]),['s'+m.sect,1.5],['l'+m.n,.6],...atList(m).map(k=>['a'+k,.3])];
+const by=new Map(all.map(m=>[m.id,m])),w={};[[y,1],[r,.5],[n,-.5]].forEach(([a,v])=>a.forEach(i=>{const m=by.get(i);if(m)f(m).forEach(([k,q])=>w[k]=(w[k]||0)+v*q)}));
+const s=all.map(m=>[m.id,f(m).reduce((t,[k,q])=>t+q*(w[k]||0),0)/(3+atList(m).length*.3)]),lo=Math.min(...s.map(x=>x[1])),hi=Math.max(...s.map(x=>x[1]));
+return hi>lo?new Map(s.map(([i,v])=>[i,Math.round((v-lo)/(hi-lo)*100)])):null}
+/* renvoie Map id -> {p, parts} ou null si aucune source. test : objet {id:score} ou null */
+function pourVous(all,o){const g=gouts(all,o.y,o.n,o.r),hasT=!!o.test,hasA=o.at.length>0;if(!g&&!hasT&&!hasA)return null;
+return new Map(all.map(m=>{const t={};if(hasT&&Number.isFinite(o.test[m.id]))t.test=o.test[m.id];
+if(hasA){const a=atScore(m,o.at,o.no);t.at=Math.max(0,Math.round((a.ok.length-a.ko.length)/o.at.length*100))}
+if(g)t.go=g.get(m.id);const k=Object.keys(t),d=k.reduce((s,x)=>s+SRCW[x],0);
+return[m.id,{p:d?Math.max(1,Math.min(99,Math.round(k.reduce((s,x)=>s+SRCW[x]*t[x],0)/d))):0,parts:t}]}))}
+const partsTxt=t=>Object.entries(t).map(([k,v])=>SRCN[k]+' '+v+' %').join(' · ');
 const AT={"infirmier": "pc og el em ca rg di eq bo ut ph", "aidesoignant": "el em pa ph di eq bo ut", "aes": "el em pa au ad ut bo dp", "auxpuer": "el em pa ca eq ef ut bo", "educspe": "el tr em pa ad ca eq ef ut", "kine": "ma an el em pa ph ut bo", "psy": "an el em pa di cu sl ut bu", "ambulancier": "cd el em ca ph vg eq dp ut bo", "secmed": "og nu el so di rg bu ut", "prepapharma": "pc og an rg so di eq ut", "dev": "an nu ct cu rg au pa bu sl", "support": "an nu tr pa so ad cu bu", "data": "an ch nu er cu rg bu sl", "cyber": "an nu cu rg ca vg bu", "ux": "nu ct el an cu em bu eq", "cdp": "og nu pl en ad so bu eq", "maintenance": "ma an pc cu au ca vg bo", "soudeur": "ma pc rg pa vg ph au", "enr": "ma an pc ph vg ad ex dp bo ut", "ingenieur": "an ch nu og en cu rg eq bu", "rse": "an er pl og in cu na ut bu", "paysagiste": "ma ct ph au ex na bo", "maraicher": "ma og ph au in ad ex na bo", "proprete": "ma og ph au di rg bo", "couvreur": "ma pc ph vg eq ex bo", "macon": "ma pc ph eq ex bo", "electricien": "ma an pc rg vg au bo", "plombier": "ma an pc au ad so bo dp", "menuisier": "ma pc ct ch rg au bo", "conducteurtravaux": "og en pl ch ca in ad eq ex dp", "comptable": "ch og an pc rg di bu sl", "paie": "ch og pc rg di bu sl", "assistant": "og er nu di ad rg so bu", "commercial": "pl el so in au ad dp", "vendeur": "pl el so pa ad eq bo", "rh": "el pl og er so di em bu", "immo": "pl el so in au dp", "createur": "pl og en in au ad ca", "cuisinier": "ma og ct ca ph eq bo", "serveur": "og pl so ph ca ad eq bo", "boulanger": "ma pc ph au rg bo", "routier": "cd au vg ca pa sl dp", "cariste": "cd og pc vg ph rg eq bo", "mecanicien": "ma an pc cu pa au bo", "graphiste": "ct nu el pc im cu au bu sl", "com": "er ct pl og so im ad bu eq", "journaliste": "er el an pl cu ad au in dp", "coiffeur": "ma ct el so im ph pc bo", "profecoles": "tr pl og en pa ct ef ut", "cip": "el tr og em so pa ut bu", "animateur": "tr og pl ct en so in im ef eq bo ut", "boucher": "ma pc ph so rg bo", "sagefemme": "an el pc em ca di ut bo", "pharmacien": "an pc tr og rg di ut", "medecin": "an el pc em ca rg di ut", "orthophoniste": "el tr an em pa cu ef ut", "opticien": "ma pc pl el so rg", "veterinaire": "an ma pc ca cu em na ut bo", "ergo": "an el ma ct em pa ad ut", "webdesigner": "ct nu pc im cu el bu sl", "chaudronnier": "ma pc ch rg ph eq bo", "dessinateur": "nu pc an ch rg bu sl", "viticulteur": "ma og pl ph au in pa ex na bo", "bucheron": "ma cd ph vg au ex na bo", "fleuriste": "ma ct pl so im na ph", "peintre": "ma pc ct ph rg au bo", "architecte": "ct an nu pl og im in rg bu eq", "notaire": "er an pl el rg di bu", "avocat": "pl er an el in ca di ut bu", "acheteur": "pl ch og an in rg bu dp", "patissier": "ma pc ct im rg ph bo", "receptionniste": "og el nu so ca ad", "pilote": "cd an pc ca rg vg eq dp", "photographe": "ct pc nu im au in cu dp", "ebeniste": "ma pc ct pa im au sl", "illustrateur": "ct nu im au in sl bu", "policier": "el an ca vg ph ad rg eq ut ex dp", "eje": "el tr ct em pa im ef eq ut", "cm": "er ct nu og cu so im ad bu", "juriste": "an er pl rg cu di bu", "charpentier": "ma pc ch ph vg eq ex bo", "ass": "el er pl em pa di au ut", "manip": "nu pc el rg em ca eq ut", "psychomot": "el ct ma em pa im ut bo ef", "barman": "ma pl og so ca ph im bo", "chocolatier": "ma pc ct im rg pa", "expertcompta": "ch an og pl en rg di in bu", "pnc": "el pl so ca vg ad eq dp bo", "bus": "cd el ca vg pa so dp", "geometre": "pc ch nu an rg ex dp", "soigneur": "ma og pc pa ph vg na ex bo", "eds": "tr pl en so ph pa in ef ex bo eq", "plp": "tr pl en ma pa ca ef ut", "securite": "el vg ca rg di au bo", "chefrayon": "en og ch pl in so ph eq bo", "carreleur": "ma pc ct pa ph rg au bo", "pompier": "ma cd ca ph vg ad eq ut ex bo", "adminreseaux": "nu an og rg ca cu vg bu", "chauffagiste": "ma an pc rg au ad bo dp", "traducteur": "er an pc cu rg au bu sl", "actuaire": "ch an nu rg cu bu sl", "accordeur": "ma pc el pa au dp sl", "guidemontagne": "tr og en ph so vg au ex na bo", "agenceur": "ma ct pc nu so au bo", "dba": "nu an pc og rg ca bu sl", "aesh": "el tr em pa di ad ef ut", "adminjudiciaire": "an og en ch pl ca rg bu", "dieteticien": "an el tr em pa rg ut", "osteopathe": "ma el an pc em au ut", "audioprothesiste": "el pc nu tr pa em rg ut", "puericulteur": "el pc tr og em pa ca ef eq ut", "bijoutier": "ma pc ct pa im sl", "horloger": "ma pc an pa rg sl", "bibliothecaire": "og er tr el cu so rg ut", "archiviste": "og an er pc rg cu di sl bu", "urbaniste": "an er pl og cu im bu eq ut", "sommelier": "pl el tr so cu pc bo", "greffier": "er og pc rg di bu", "geologue": "an nu er cu rg ex na dp", "statisticien": "ch an nu er rg cu bu sl", "tapissier": "ma pc ct pa au im sl", "ceramiste": "ma ct pc im pa au sl", "facadier": "ma pc ph vg eq ex bo", "solier": "ma pc rg ph au bo", "grutier": "cd pc vg ca pa ex sl", "gendarme": "el er an ca vg ph rg eq ut ex dp", "magistrat": "an er el pl rg di ca ut bu", "podologue": "ma pc an el rg em ut", "orthoptiste": "pc an el tr pa rg ut", "moniteur_educ": "el tr og em pa ad ca eq ef ut", "assmat": "el og ct em pa au ca ef ut", "carrossier": "ma pc pa rg au bo", "conducteurtrain": "cd vg rg ca au sl dp", "commissairejustice": "er pl og an ca in rg dp", "comedien": "pl ct er im so ad ph eq dp", "danseur": "ct im ph rg pa eq bo", "costumier": "ma ct pc im cu ad eq", "styliste": "ct ma pc im cu in eq", "decorateur": "ct el pl og im so au", "libraire": "pl og ch so cu au", "arttherapeute": "ct el tr em pa im ut", "analystecrim": "an er pc nu cu rg di ut bu", "techtelecoms": "ma nu an rg au dp ex bo", "demolisseur": "cd ma ph vg eq ex bo", "conducteurengins": "cd pc vg ca au ex", "ingenieurbtp": "an ch nu og en rg eq bu", "mecaengins": "ma an pc au cu ph ex dp bo", "datascientist": "ch an nu tr cu rg bu sl", "ingfinancier": "ch an nu rg ca in bu", "modiste": "ma ct pc im pa au sl", "hydrogeologue": "an nu er cu rg ex na dp ut", "vendeursport": "pl el tr so ph eq bo", "ecommerce": "nu og ch pl an in cu bu", "vendeurbricolage": "pl el tr so ma eq bo", "officierpompier": "en og pl ca vg in ph eq ut ex", "vendeurmedical": "pl el tr so in au dp", "maquilleur": "ma ct pc el im so ad", "producteur": "og ch pl en in so ad ca", "cascadeur": "ma pc ph vg ca in eq bo dp", "accessoiriste": "ma ct og ad cu im eq bo", "pilotedrone": "cd nu pc vg rg cu ex dp", "electroauto": "an nu ma pc cu rg pa", "mecamoto": "ma an pc cu pa bo", "technoauto": "an nu ma pc cu so bo", "controleurauto": "pc an ma rg vg so bo", "commis": "ma og pc ph ad eq bo", "directeurresto": "en og ch pl so in ca eq bo", "luthier": "ma pc ct el pa rg sl", "vitrailliste": "ma pc ct im pa rg sl", "sertisseur": "ma pc pa rg ca sl", "cesf": "el tr ch og em pa di ut", "ets": "tr ma en el pa em ut ef", "ludothecaire": "tr og pl so im pa ef ut", "agentbiblio": "og el nu so di rg", "sculpteurpierre": "ma pc ct im pa ph sl", "accompvoyages": "tr og pl so ad ca au dp bo", "arboricole": "ma pc ph au pa ex na bo", "adjointadmin": "og er nu el ch rg di bu", "chauffeurpmr": "cd el pa em vg so dp ut", "casting": "el pl og an so in cu", "pepinieriste": "ma og pl pa ph na ex bo", "cerealier": "cd og an ch au in ph ex na", "secretairemairie": "og er ch el rg di ad au bu ut", "secretairejuridique": "er og nu pc rg di bu", "redacteurterr": "er og an ch rg ad bu ut", "sculpteurbois": "ma ct pc im pa au sl", "relieur": "ma pc ct pa rg sl", "dispatcheur": "og nu an pl ca ad bu", "chiropracteur": "ma el an pc em au ut", "arm": "el an nu og ca vg em eq ut bu", "techvegetal": "an pc nu er rg cu na ex", "infcoordinateur": "og en el er em ad ca eq ut", "kiosquier": "pl og ch so au in", "chefsilo": "og ch en an rg vg in ex"};
 const M = METIERS.map(m => ({id:m[0], nom:m[1], sect:m[2], ri:m[3], niv:m[4], dur:m[5], vals:m[6], rec:!!m[7], desc:m[8], acces:m[9], n:X[m[0]][0], reg:!!X[m[0]][1], q:X[m[0]][2], kw:X[m[0]][3], ch:X[m[0]][4], sal:SAL[m[0]]||null, at:AT[m[0]].split(" ")}));
 atInit(M); state.favs=unalias(state.favs); state.at=atClean(state.at,TL); state.no=atClean(state.no,TN);
@@ -895,6 +911,14 @@ function matchJob(m){
   if(long) p -= 22;
   return {p:Math.max(5,Math.min(97,Math.round(p))), common, long};
 }
+/* score unique : test + atouts + goûts (swipe et favoris) */
+function swipeData(){ let s={}; try{ s=JSON.parse(localStorage.getItem("bm_swipe_v1")||"{}")||{}; }catch(e){} const a=x=>Array.isArray(x)?x:[]; return {y:unalias([...a(s.y),...state.favs]),n:unalias(s.n),r:unalias(s.m)}; }
+function testMap(){ const t=state.done?Object.fromEntries(M.map(m=>[m.id,matchJob(m).p])):null; try{ if(t) localStorage.setItem("bm_test",JSON.stringify(t)); else localStorage.removeItem("bm_test"); }catch(e){} return t; }
+const forYou=()=>pourVous(M,Object.assign({test:testMap(),at:state.at,no:state.no},swipeData()));
+const topFor=(fy,n)=>M.map(m=>({m,p:fy.get(m.id).p})).sort((a,b)=>b.p-a.p||a.m.nom.localeCompare(b.m.nom,"fr")).slice(0,n);
+const srcTxt=fy=>Object.keys(fy.values().next().value.parts).map(k=>({test:"votre test",at:"vos atouts",go:"vos métiers aimés"})[k]).join(", ").replace(/, ([^,]*)$/," et $1");
+/* métiers proches : atouts communs, secteur, familles d’intérêts, niveau voisin */
+function proches(m){ return M.filter(x=>x.id!==m.id).map(x=>{ const c=x.at.filter(k=>m.at.includes(k)).length; return {x,s:2*c/(x.at.length+m.at.length-c)+(x.sect===m.sect?.5:0)+(x.ri[0]===m.ri[0]?.3:0)+(m.ri.includes(x.ri[0])?.1:0)-.08*Math.abs(x.n-m.n)}; }).sort((a,b)=>b.s-a.s).slice(0,4).map(o=>o.x); }
 function why(m, r){
   const t=topLetters().slice(0,3), hit=m.ri.split("").filter(l=>t.includes(l)).map(l=>PROFILS[l].nom.toLowerCase());
   const bits=[];
@@ -912,7 +936,7 @@ function route(){
   VIEWS.forEach(n=>{ $("#v-"+n).hidden = n!==v; });
   document.querySelectorAll("[data-nav]").forEach(a=>{ if(a.dataset.nav===v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   ({accueil:renderHome,test:renderQuiz,atouts:renderAtouts,metiers:renderJobs,aides:renderAides,cv:renderCV,plan:renderPlan})[v]();
-  window.scrollTo(0,0);
+  testMap(); window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", route);
 
@@ -996,7 +1020,7 @@ function renderQuiz(){
     $("#see").onclick=()=>{ state.done=true; state.step="res"; save(); renderQuiz(); window.scrollTo(0,0); };
   } else {
     const t=topLetters(), s=scores(), flat = s[t[0]]-s[t[5]] < 15;
-    const ranked=M.map(m=>({m, r:matchJob(m)})).sort((a,b)=>b.r.p-a.r.p).slice(0,8);
+    const fy=forYou(), ranked=topFor(fy,8).map(x=>({m:x.m,r:Object.assign(matchJob(x.m),{p:x.p})}));
     q.style.maxWidth="none";
     q.innerHTML=`<span class="eyebrow">Vos résultats</span>
     <div class="result-grid"><div class="stack">${radar()}</div>
@@ -1005,12 +1029,12 @@ function renderQuiz(){
     ${flat?`<p class="card">Vos scores sont proches les uns des autres : vos intérêts sont variés, ou pas encore tranchés. C’est fréquent. Les rencontres et les immersions vous aideront davantage qu’un test.</p>`:""}
     ${t.slice(0,3).map(l=>`<div><h3>${l} · ${PROFILS[l].nom} <span class="tag">${s[l]} %</span></h3><p>${PROFILS[l].desc}</p><p class="note">Où on vous retrouve souvent : ${PROFILS[l].env}</p></div>`).join("")}
     </div></div>
-    <div class="stack" style="margin-top:20px"><h2>Huit pistes à explorer</h2><p class="lede">Classées selon vos intérêts, vos priorités et la durée de formation envisagée. Ce sont des portes d’entrée, pas un verdict : ouvrez les fiches, gardez celles qui vous parlent.</p>
+    <div class="stack" style="margin-top:20px"><h2>Huit pistes à explorer</h2><p class="lede">Classées d’après ${srcTxt(fy)}, en tenant compte de vos priorités et de la durée de formation envisagée. Ce sont des portes d’entrée, pas un verdict : ouvrez les fiches, gardez celles qui vous parlent.</p>
     <div>${ranked.map(x=>`<div class="match"><span class="pct">${x.r.p} %</span><div><b>${x.m.nom}</b> ${x.m.rec?`<span class="tag hot">Recrute beaucoup</span>`:""}<div class="why">${why(x.m,x.r)}</div><div class="why">${(c=>TYPES[c[0]]+" : "+c[2].toLowerCase())(bestPath(x.m))}${x.m.sal?" · "+salTxt(x.m).toLowerCase():""}</div></div><button class="btn small" data-open="${x.m.id}">Voir la fiche</button></div>`).join("")}</div>
     <div class="row" style="margin-top:8px"><a class="btn primary" href="#metiers">Voir tous les métiers classés pour moi</a><a class="btn" href="#plan">Construire mon plan</a><button class="btn small" id="copyBilan">Copier mon bilan</button><button class="btn small" id="redo">Refaire le test</button></div></div>`;
     q.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openJob(b.dataset.open));
     $("#copyBilan").onclick=()=>copyText(bilan(),"Bilan copié : collez-le dans un document ou un message");
-    $("#redo").onclick=()=>{ state.ans={}; state.mat=[]; state.done=false; state.step="intro"; state.qi=0; save(); q.style.maxWidth=""; renderQuiz(); };
+    $("#redo").onclick=()=>{ state.ans={}; state.mat=[]; state.done=false; state.step="intro"; state.qi=0; save(); testMap(); q.style.maxWidth=""; renderQuiz(); };
     return;
   }
   q.style.maxWidth="";
@@ -1019,7 +1043,16 @@ function renderQuiz(){
 /* ---------- atouts ---------- */
 const hasAt=()=>state.at.length+state.no.length>0;
 const atTags=(m,a)=>a.ok.map(k=>`<span class="tag ok">✓ ${TL[k]}</span>`).join("")+a.ko.map(k=>`<span class="tag ko">À éviter : ${TN[k].toLowerCase()}</span>`).join("");
+const CVAT=["so el","en","og","nu","nu","an","em ut","tr","ma","ct","og","pl",""];
+function sugCV(){ if(!cvMem||cvMem===CV_EXEMPLE) return []; const n=nrm(cvMem); return [...new Set(SKILLS.flatMap((s,i)=>s[1].test(n)?CVAT[i].split(" ").filter(Boolean):[]))]; }
+function sugLikes(){ const y=swipeData().y.map(byId).filter(Boolean); if(y.length<GMIN) return []; return Object.keys(TL).map(k=>{ const f=y.filter(m=>m.at.includes(k)).length/y.length; return {k,f,l:f/((TRARE[k]||1)/M.length)}; }).filter(x=>x.f>=.5&&x.l>=1.25).sort((a,b)=>b.f*b.l-a.f*a.l).slice(0,6).map(x=>x.k); }
+function sugBox(el,groups,done){
+  const g=groups.map(([t,a])=>[t,a.filter(k=>!state.at.includes(k)&&!state.no.includes(k))]).filter(x=>x[1].length);
+  el.innerHTML=g.length?`<div class="card stack" style="gap:14px"><h3>Atouts proposés pour vous</h3>${g.map(([t,a])=>`<div class="stack" style="gap:8px"><span class="note">${t}</span><div class="row" style="gap:8px">${a.map(k=>`<button class="chip" data-sug="${k}">+ ${TL[k]}</button>`).join("")}</div></div>`).join("")}<p class="note">Touchez ceux qui vous correspondent vraiment, ignorez les autres.</p></div>`:"";
+  el.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>{ if(!state.at.includes(b.dataset.sug)) state.at.push(b.dataset.sug); save(); toast("Ajouté à vos atouts"); done(); });
+}
 function renderAtouts(){
+  sugBox($("#atSug"),[["D’après votre CV",sugCV()],["D’après les métiers que vous aimez",sugLikes()]],renderAtouts);
   const chips=(o,sel,attr)=>`<div class="row" style="gap:8px">${Object.entries(o).map(([k,v])=>`<button class="chip" ${attr}="${k}" aria-pressed="${sel.includes(k)}">${v}</button>`).join("")}</div>`;
   $("#atPick").innerHTML=TR.g.map(([t,o])=>`<fieldset><legend>${t}</legend>${chips(o,state.at,"data-at")}</fieldset>`).join("")+`<fieldset class="no"><legend>Ce que je préfère éviter</legend>${chips(TN,state.no,"data-no")}</fieldset>`;
   const flip=(k,a,b)=>{ const i=a.indexOf(k); if(i>=0) a.splice(i,1); else { a.push(k); const j=b.indexOf(k); if(j>=0) b.splice(j,1); } save(); $("#atPick").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.at?state.at.includes(x.dataset.at):state.no.includes(x.dataset.no))); drawAtouts(); };
@@ -1046,7 +1079,7 @@ function drawAtouts(){
 /* ---------- métiers ---------- */
 const F0={q:"",sect:"",dur:9,rec:false,fav:false,fam:"",niv:9,acc:"",val:"",sort:""};
 let F=Object.assign({},F0);
-const SORTS={pert:"Compatibilité avec mon profil",atouts:"Mes atouts (compétences, personnalité)",az:"Ordre alphabétique",dur:"Formation la plus courte",niv:"Niveau de diplôme croissant",sal:"Salaire débutant décroissant",rec:"Recrutement d’abord",sect:"Secteur",fam:"Famille d’intérêts"};
+const SORTS={pert:"Score pour vous",atouts:"Mes atouts (compétences, personnalité)",az:"Ordre alphabétique",dur:"Formation la plus courte",niv:"Niveau de diplôme croissant",sal:"Salaire débutant décroissant",rec:"Recrutement d’abord",sect:"Secteur",fam:"Famille d’intérêts"};
 function bestPath(m){ const o=youth()?["ini","alt","dir","rec"]:["rec","dir","vae","alt","ini"]; for(const t of o){ const c=m.ch.find(c=>c[0]===t); if(c) return c; } return m.ch[0]; }
 function toggleFav(id){ const k=state.favs.indexOf(id); if(k>=0) state.favs.splice(k,1); else state.favs.push(id); save(); if(k>=0) try{ const s=JSON.parse(localStorage.getItem("bm_swipe_v1")||"{}"); if(Array.isArray(s.y)&&s.y.includes(id)){ s.y=s.y.filter(i=>i!==id); localStorage.setItem("bm_swipe_v1",JSON.stringify(s)); } }catch(e){} toast(k>=0?"Retiré des favoris":"Ajouté à vos favoris"); }
 function renderJobs(){
@@ -1061,16 +1094,17 @@ function renderJobs(){
     $("#fsort").onchange=e=>{F.sort=e.target.value; drawJobs();};
     $("#cmpBtn").onclick=openCompare;
     $("#fclear").onclick=()=>{ F=Object.assign({},F0); ["fq","fsect","ffam","facc","fval"].forEach(i=>$("#"+i).value=""); $("#fdur").value="9"; $("#fniv").value="9"; drawJobs(); }; }
-  $("#fsort").innerHTML=Object.entries(SORTS).filter(([k])=>(k!=="pert"||state.done)&&(k!=="atouts"||state.at.length)).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
-  if(!F.sort||(F.sort==="pert"&&!state.done)||(F.sort==="atouts"&&!state.at.length)) F.sort=state.done?"pert":state.at.length?"atouts":"az"; $("#fsort").value=F.sort;
-  $("#metiersLede").innerHTML = state.done ? `Les fiches sont classées selon votre profil <b>${topLetters().slice(0,3).join("")}</b>. Ajoutez une étoile à celles qui vous intéressent : elles alimenteront votre plan.` : `${M.length} métiers pour commencer à explorer. <a href="#test">Faites le test</a> ou <a href="#atouts">cochez vos atouts</a> pour les classer selon votre profil, et ajoutez une étoile à ceux qui vous intéressent.`;
+  const fy=forYou();
+  $("#fsort").innerHTML=Object.entries(SORTS).filter(([k])=>(k!=="pert"||fy)&&(k!=="atouts"||state.at.length)).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+  if(!F.sort||(F.sort==="pert"&&!fy)||(F.sort==="atouts"&&!state.at.length)) F.sort=fy?"pert":"az"; $("#fsort").value=F.sort;
+  $("#metiersLede").innerHTML = fy ? `Le score « pour vous » réunit ${srcTxt(fy)}. Ajoutez une étoile à celles qui vous intéressent : elles alimenteront votre plan.` : `${M.length} métiers pour commencer à explorer. <a href="#test">Faites le test</a> ou <a href="#atouts">cochez vos atouts</a> pour les classer selon votre profil, et ajoutez une étoile à ceux qui vous intéressent.`;
   drawJobs();
 }
 function drawJobs(){
   $("#frec").setAttribute("aria-pressed",F.rec); $("#ffav").setAttribute("aria-pressed",F.fav);
   const norm=x=>x.toLowerCase().normalize("NFD").replace(/[̀-ͯ·]/g,"");
   let list=M.filter(m=>(!F.q||norm(m.nom+" "+m.desc+" "+m.sect).includes(norm(F.q)))&&(!F.sect||m.sect===F.sect)&&m.dur<=F.dur&&(!F.rec||m.rec)&&(!F.fav||state.favs.includes(m.id))&&(!F.fam||m.ri.includes(F.fam))&&m.n<=F.niv&&(!F.acc||m.ch.some(c=>c[0]===F.acc))&&(!F.val||m.vals.includes(F.val)));
-  list=list.map(m=>({m,p:state.done?matchJob(m).p:null,a:state.at.length?atScore(m,state.at,state.no):null}));
+  const fy=forYou(); list=list.map(m=>({m,p:fy?fy.get(m.id).p:null,a:state.at.length?atScore(m,state.at,state.no):null}));
   const az=(a,b)=>a.m.nom.localeCompare(b.m.nom,"fr"), by=f=>(a,b)=>f(a)-f(b)||az(a,b);
   list.sort({pert:by(x=>-x.p),atouts:by(x=>x.a?-x.a.s:0),az,dur:by(x=>x.m.dur),niv:by(x=>x.m.n),sal:by(x=>x.m.sal?-x.m.sal[0]:1),rec:by(x=>x.m.rec?0:1),sect:(a,b)=>a.m.sect.localeCompare(b.m.sect,"fr")||az(a,b),fam:by(x=>L.indexOf(x.m.ri[0]))}[F.sort]);
   const grp=F.sort==="sect"?(m=>m.sect):F.sort==="fam"?(m=>m.ri[0]+" · "+PROFILS[m.ri[0]].nom):null; let last=null;
@@ -1082,9 +1116,10 @@ function drawJobs(){
   $("#jobs").querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{ toggleFav(b.dataset.fav); drawJobs(); });
 }
 function openJob(id){
-  const m=byId(id), d=$("#jobDlg"), r=state.done?matchJob(m):null, sal=m.sal;
+  const m=byId(id), d=$("#jobDlg"), fy=forYou(), r=fy?fy.get(id):null, sal=m.sal;
   $("#jobDlgBody").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div class="stack" style="gap:6px;flex:1;min-width:0"><span class="eyebrow">${m.sect}</span><h2 id="jobTitle" style="font-size:1.7rem">${m.nom}</h2></div><button class="btn small" id="dlgClose" aria-label="Fermer la fiche">Fermer</button></div>
   <div class="row"><div class="riasec-bar" aria-label="Familles d’intérêts : ${m.ri.split("").map(l=>PROFILS[l].nom).join(", ")}">${L.map(l=>`<span class="${m.ri.includes(l)?"on":""}">${l}</span>`).join("")}</div>${r?`<span class="tag">${r.p} % pour vous</span>`:""}${m.rec?`<span class="tag hot">Recrute beaucoup</span>`:""}</div>
+  ${r&&Object.keys(r.parts).length>1?`<p class="note">Détail du score : ${partsTxt(r.parts)}</p>`:""}
   <p>${m.desc}</p>
   <div><h4>Intérêts mobilisés</h4><p>${m.ri.split("").map(l=>PROFILS[l].nom+" ("+PROFILS[l].court.toLowerCase()+")").join(" · ")}</p></div>
   <div><h4>Atouts utiles dans ce métier</h4><div class="row" style="gap:6px">${m.at.map(k=>`<span class="tag${state.at.includes(k)?" ok":""}">${state.at.includes(k)?"✓ ":""}${TL[k]}</span>`).join("")}</div><p class="note">${state.at.length?"✓ = coché dans « Mes atouts ». ":""}Estimation indicative.</p></div>
@@ -1092,8 +1127,10 @@ function openJob(id){
   <div class="row" style="gap:24px;align-items:flex-start"><div><h4>Qualification clé</h4><p>${m.q}${m.reg?" <span class=\"tag\">Obligatoire pour exercer</span>":""}</p></div><div><h4>Niveau visé</h4><p>${NIVEAUX[m.n]}</p></div></div>
   ${sal?`<div><h4>Salaire débutant indicatif</h4><p>${salTxt(m)}. <span class="note">Source : Onisep${sal[1]?", fiche d’un métier voisin":""}, novembre 2026. Variable selon le lieu, l’employeur et le statut.</span></p></div>`:""}
   ${BMO[id]?`<div><h4>Marché de l’emploi</h4><p>${BMO[id]} <a href="https://statistiques.francetravail.org/bmo/" target="_blank" rel="noopener">Source : France Travail, BMO 2026</a></p></div>`:""}
+  <div><h4>Métiers proches</h4><div class="row" style="gap:8px;margin-top:6px">${proches(m).map(x=>`<button class="chip" data-near="${x.id}">${x.nom}</button>`).join("")}</div></div>
   <div><h4>Aller plus loin</h4><ul><li><a href="${FICHE[id]||"https://www.onisep.fr/recherche/metiers"}" target="_blank" rel="noopener">${FICHE[id]?"Fiche métier détaillée sur Onisep":"Rechercher ce métier sur Onisep"}</a></li><li><a href="https://www.onisep.fr/recherche/formations" target="_blank" rel="noopener">Trouver une formation sur Onisep</a></li><li><a href="https://candidat.francetravail.fr/metierscope" target="_blank" rel="noopener">Marché de l’emploi par métier et par territoire (Métierscope, France Travail)</a></li></ul></div>
   <div class="row"><button class="btn primary small" id="dlgFav">${state.favs.includes(id)?"★ Dans mes favoris":"☆ Ajouter à mes favoris"}</button><a class="btn small" href="#cv" id="dlgCv">Ce qu’il me manque d’après mon CV</a></div>`;
+  $("#jobDlgBody").querySelectorAll("[data-near]").forEach(b=>b.onclick=()=>openJob(b.dataset.near));
   $("#dlgCv").onclick=()=>{ if(!state.favs.includes(id)){ state.favs.push(id); save(); } d.close(); };
   $("#dlgClose").onclick=()=>d.close();
   $("#dlgFav").onclick=()=>{ toggleFav(id); openJob(id); if(!$("#v-metiers").hidden) drawJobs(); if(!$("#v-cv").hidden) renderCV(); };
@@ -1197,7 +1234,7 @@ function bilan(){
   if(state.done){ const s=scores(), t=topLetters();
     o.push("","PROFIL RIASEC : "+t.slice(0,3).join(""), ...t.map(l=>"- "+PROFILS[l].nom+" : "+s[l]+" %"));
     if(state.vals.length) o.push("Priorités : "+state.vals.map(v=>VALEURS[v]).join(", "));
-    o.push("","PISTES LES PLUS COMPATIBLES", ...M.map(m=>({m,p:matchJob(m).p})).sort((a,b)=>b.p-a.p).slice(0,8).map(x=>"- "+x.m.nom+" ("+x.p+" %)")); }
+    o.push("","PISTES LES PLUS COMPATIBLES", ...topFor(forYou(),8).map(x=>"- "+x.m.nom+" ("+x.p+" %)")); }
   if(state.favs.length){ o.push("","MES MÉTIERS FAVORIS"); state.favs.map(byId).filter(Boolean).forEach(m=>{ const c=bestPath(m); o.push("- "+m.nom+" · qualification : "+m.q+" · "+TYPES[c[0]].toLowerCase()+" ("+c[2].toLowerCase()+")"+(m.sal?" · "+salTxt(m).toLowerCase():"")); }); }
   if(state.sit){ o.push("","MON PLAN D’ACTION"); planSteps(state.sit).forEach(s=>o.push((s.auto||state.checks[state.sit+":"+s.id]?"[x] ":"[ ] ")+s.t)); }
   o.push("","Outil d’aide à la réflexion. À approfondir avec un professionnel de l’orientation (Psy-EN, conseiller en évolution professionnelle : mon-cep.org).");
@@ -1205,18 +1242,18 @@ function bilan(){
 }
 /* ---------- comparateur ---------- */
 function openCompare(){
-  const ms=state.favs.map(byId).filter(Boolean).slice(0,4), d=$("#jobDlg");
+  const ms=state.favs.map(byId).filter(Boolean).slice(0,4), d=$("#jobDlg"), fy=forYou();
   if(ms.length<2) return toast("Ajoutez au moins deux favoris (★) pour les comparer");
   const row=(t,f)=>`<tr><th>${t}</th>${ms.map(m=>`<td>${f(m)}</td>`).join("")}</tr>`;
   $("#jobDlgBody").innerHTML=`<div class="row" style="justify-content:space-between"><h2 id="jobTitle" style="font-size:1.6rem">Comparer mes favoris</h2><button class="btn small" id="dlgClose">Fermer</button></div>
   <div class="tblwrap"><table class="cmp"><thead><tr><th></th>${ms.map(m=>`<th>${m.nom}</th>`).join("")}</tr></thead><tbody>
-  ${state.done?row("Compatibilité",m=>`<b>${matchJob(m).p} %</b>`):""}
+  ${fy?row("Score pour vous",m=>`<b>${fy.get(m.id).p} %</b>`):""}
   ${row("Secteur",m=>m.sect)}${row("Familles",m=>m.ri.split("").map(l=>PROFILS[l].nom).join(", "))}
   ${row("Niveau visé",m=>NIVEAUX[m.n])}${row("Qualification",m=>m.q+(m.reg?" (obligatoire)":""))}
   ${row("Chemins",m=>m.ch.map(c=>TYPES[c[0]]+" : "+c[2].toLowerCase()).join("<br>"))}
   ${row("Salaire débutant",m=>m.sal?salTxt(m):"Non renseigné")}
   ${row("Recrutement",m=>BMO[m.id]||"Pas de donnée nationale retenue")}
-  ${row("Atouts",m=>m.vals.map(v=>VALEURS[v]).join(", "))}</tbody></table></div>
+  ${row("Points forts",m=>m.vals.map(v=>VALEURS[v]).join(", "))}</tbody></table></div>
   <p class="note">Jusqu’à quatre favoris. Salaires : fiches Onisep, novembre 2026. Recrutement : France Travail, BMO 2026.</p>`;
   $("#dlgClose").onclick=()=>d.close(); if(!d.open) d.showModal(); d.scrollTop=0;
 }
@@ -1256,7 +1293,7 @@ function drawCV(ex){
   const hits=m=>m.kw.filter(k=>new RegExp("(^|[^a-z])"+nrm(k).trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).test(n));
   const near=M.map(m=>({m,h:hits(m)})).filter(x=>x.h.length>=2).sort((a,b)=>b.h.length-a.h.length).slice(0,6);
   let tg=state.favs.map(byId).filter(Boolean).slice(0,6), src="vos favoris";
-  if(!tg.length&&state.done){ tg=M.map(m=>({m,p:matchJob(m).p})).sort((a,b)=>b.p-a.p).slice(0,3).map(x=>x.m); src="vos trois meilleures pistes du test"; }
+  const fy=forYou(); if(!tg.length&&fy){ tg=topFor(fy,3).map(x=>x.m); src="vos trois meilleures pistes"; }
   if(!tg.length){ tg=near.slice(0,3).map(x=>x.m); src="les métiers proches de votre expérience"; }
   let gap=""; if(state.done&&cvL.length){ const tt=topLetters().slice(0,2); gap = cvL.some(l=>tt.includes(l)) ? `Votre parcours et vos envies se rejoignent sur la famille ${cvL.filter(l=>tt.includes(l)).map(l=>PROFILS[l].nom).join(" et ")} : vous pouvez capitaliser sur votre expérience.` : `Votre CV penche vers ${cvL.map(l=>PROFILS[l].nom).join(" et ")}, alors que votre test met en avant ${tt.map(l=>PROFILS[l].nom).join(" et ")}. Cet écart explique peut-être votre envie de changement : cherchez des métiers qui réutilisent vos acquis au service de ce qui vous attire.`; }
   const card=m=>{ const h=hits(m), q=hasQ(m,t,n), p=(h.length>=2&&m.ch.find(c=>c[0]==="vae"))||m.ch.find(c=>c[0]==="rec")||m.ch.find(c=>c[0]==="dir")||m.ch[0];
@@ -1270,11 +1307,13 @@ function drawCV(ex){
    <div class="row"><span class="chip"><b>Diplôme le plus élevé repéré :</b> ${NIVEAUX[lvl]}</span>${ce.map(c=>`<span class="chip">${c}</span>`).join("")}</div>
    <div class="row">${sk.length?sk.map(s=>`<span class="tag">${s[0]}</span>`).join(""):`<span class="note">Aucune compétence repérée : détaillez vos missions avec des verbes d’action.</span>`}</div>
    ${gap?`<p class="card">${gap}</p>`:""}</div>
+  <div id="cvSug"></div>
   ${near.length?`<div class="stack"><h2 style="font-size:1.6rem">Métiers proches de votre expérience</h2><div class="row">${near.map(x=>`<button class="chip" data-open="${x.m.id}">${x.m.nom}</button>`).join("")}</div></div>`:""}
   <div class="stack"><h2 style="font-size:1.6rem">Pour vos métiers visés</h2><p class="note">Analyse faite pour ${src}. <label for="cvAdd">Ajouter un métier :</label> <select id="cvAdd" class="sel"><option value="">Choisir…</option>${M.slice().sort((a,b)=>a.nom.localeCompare(b.nom,"fr")).map(m=>`<option value="${m.id}">${m.nom}</option>`).join("")}</select></p>
    <div class="cvgrid">${tg.map(card).join("")}</div></div>
   <p class="note">Analyse automatique par mots-clés : elle peut manquer un diplôme écrit de façon inhabituelle ou surestimer une expérience. Elle donne une première lecture, à valider avec un conseiller en évolution professionnelle (gratuit) ou par un bilan de compétences.</p>`;
   out.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openJob(b.dataset.open));
+  const sg=()=>sugBox($("#cvSug"),[["Repérés dans votre CV. Les valider affine votre score « pour vous ».",sugCV()]],sg); sg();
   $("#cvAdd").onchange=e=>{ const v=e.target.value; if(v&&!state.favs.includes(v)){ state.favs.push(v); save(); } drawCV(ex); };
 }
 route();

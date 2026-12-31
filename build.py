@@ -12,7 +12,7 @@ d=os.path.dirname(os.path.abspath(__file__))
 J=json.load(open(f'{d}/metiers.json',encoding='utf-8'))
 ids=[m['id'] for m in J['M']]
 assert len(ids)==len(set(ids)),'id en double'
-codes={k for g in J['T']['g'] for k in g[1]}
+codes={k for g in J['T']['g'] for k in g[1]}|set(J['T']['no'])
 for m in J['M']: assert m.get('at') and set(m['at'].split())<=codes,f"champ at absent ou inconnu : {m['id']}"
 esc=lambda o:json.dumps(o,ensure_ascii=False).replace('</','<\\/')
 atouts=open(f'{d}/atouts.js',encoding='utf-8').read().replace('__T__',esc(J['T']))

@@ -4,7 +4,7 @@ Un seul fichier de données : metiers.json -> "M". Ajouter un métier = un objet
 Les 51 premiers métiers (sans "neu") sont aussi dans les données natives de boussole.tpl.html ; ceux avec "neu":1
 sont injectés dans la Boussole au moment du build, avec des champs dérivés (voir derive()).
 Champs : id nom sect ri n nl niv rec desc acces sal fiche bmo neu ; optionnels : ch (chemins [type,texte,durée], types ini/alt/rec/vae/dir), q (qualification clé), reg (1 = obligatoire
-pour exercer), dur (années), vals (liste), kw (mots-clés CV).
+pour exercer), jour (journée type, texte), plus / cont (listes : avantages, contraintes ; lus sur la fiche Onisep), dur (années), vals (liste), kw (mots-clés CV).
 "at" (obligatoire) = codes des compétences, traits et conditions de travail du métier, libellés dans J["T"] (tri « Mes atouts »,
 code commun dans atouts.js) ; c'est une estimation de notre part, pas une donnée Onisep. Règle : faits lus sur Onisep/France Travail, jamais inventés."""
 import json,os,re,unicodedata
@@ -49,5 +49,5 @@ snippet=f"/* métiers ajoutés depuis metiers.json */\nMETIERS.push(...{dj(rows)
 b=open(f'{d}/boussole.tpl.html',encoding='utf-8').read()
 mk='const M = METIERS.map('
 assert b.count(mk)==1
-open(f'{d}/boussole.html','w',encoding='utf-8').write(b.replace(mk,snippet+atouts+f"const AT={dj({m['id']:m['at'] for m in J['M']})};\n"+mk))
+open(f'{d}/boussole.html','w',encoding='utf-8').write(b.replace(mk,snippet+atouts+f"const CONCRET={dj({m['id']:{k:m[k] for k in('jour','plus','cont') if m.get(k)} for m in J['M']}).replace('</','<\\/')};\n"+f"const AT={dj({m['id']:m['at'] for m in J['M']})};\n"+mk))
 print(len(ids),'métiers ->',len(ids)-len(new),'natifs +',len(new),'injectés dans la Boussole')

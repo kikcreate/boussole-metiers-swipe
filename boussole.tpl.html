@@ -1088,6 +1088,8 @@ function openJob(id){
   <div class="row"><div class="riasec-bar" aria-label="Familles d’intérêts : ${m.ri.split("").map(l=>PROFILS[l].nom).join(", ")}">${L.map(l=>`<span class="${m.ri.includes(l)?"on":""}">${l}</span>`).join("")}</div>${r?`<span class="tag">${r.p} % pour vous</span>`:""}${m.rec?`<span class="tag hot">Recrute beaucoup</span>`:""}</div>
   ${r&&Object.keys(r.parts).length>1?`<p class="note">Détail du score : ${partsTxt(r.parts)}</p>`:""}
   <p>${m.desc}</p>
+  ${(CONCRET[id]||{}).jour?`<div><h4>Au quotidien</h4><p>${CONCRET[id].jour}</p></div>`:""}
+  ${[["plus","Les plus"],["cont","Les contraintes"]].map(([k,t])=>(CONCRET[id]||{})[k]?`<div><h4>${t}</h4><ul>${CONCRET[id][k].map(x=>`<li>${x}</li>`).join("")}</ul></div>`:"").join("")}
   <div><h4>Intérêts mobilisés</h4><p>${m.ri.split("").map(l=>PROFILS[l].nom+" ("+PROFILS[l].court.toLowerCase()+")").join(" · ")}</p></div>
   <div><h4>Atouts utiles dans ce métier</h4><div class="row" style="gap:6px">${m.at.map(k=>`<span class="tag${state.at.includes(k)?" ok":""}">${state.at.includes(k)?"✓ ":""}${TL[k]}</span>`).join("")}</div><p class="note">${state.at.length?"✓ = coché dans « Mes atouts ». ":""}Estimation indicative.</p></div>
   <div><h4>${m.ch.length>1?m.ch.length+" chemins":"Le chemin"} pour y arriver</h4><ul class="chemins">${m.ch.map(c=>`<li class="${c[0]}"><b>${TYPES[c[0]]}</b><span class="dur">${c[2]}</span><br>${c[1]}</li>`).join("")}</ul></div>

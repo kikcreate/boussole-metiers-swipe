@@ -41,7 +41,9 @@ footer{text-align:center;font-size:.75rem;color:var(--muted);padding:10px 16px 1
 </style></head><body>
 <header><h1>🧭 Boussole · Swipe</h1><nav style="flex-wrap:wrap;justify-content:flex-end"><a class="chip" href="boussole.html" style="text-decoration:none">🧭 Boussole</a><a class="chip" href="guide.html" style="text-decoration:none" aria-label="Guide d’utilisation">❔</a><button id="t-d" class="on">Découvrir</button><button id="t-l">❤ Mes choix (<span id="cnt">0</span>)</button></nav></header>
 <main id="m"></main>
-<footer>« Au quotidien », « Les plus » et « Les contraintes » : résumés des fiches Onisep consultées le 30/12/2026. Données : Onisep, CIDJ, enquête BMO 2026 (France Travail) ; fiches lues sur Onisep entre le 15/11/2026 et le 13/12/2026. Salaires : montants de départ bruts mensuels indicatifs. Rien n’est envoyé : vos choix restent dans votre navigateur.</footer>
+<footer>« Au quotidien », « Les plus » et « Les contraintes » : résumés des fiches Onisep consultées le 30/12/2026. Données : Onisep, CIDJ, enquête BMO 2026 (France Travail) ; fiches lues sur Onisep entre le 15/11/2026 et le 13/12/2026. Salaires : montants de départ bruts mensuels indicatifs. Rien n’est envoyé : vos choix restent dans votre navigateur.<p id="ver" role="status" style="margin:10px 0 0">Version du 31/12/2026 à 08:25<span></span></p>
+<script>if(location.protocol.startsWith('http'))fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{const s=document.querySelector('#ver span');if(j.v<='2026-12-31 08:25'){s.textContent=' · à jour ✓';return}
+s.textContent=' · une version plus récente existe ';const b=document.createElement('button');b.textContent='Mettre à jour';b.style.cssText='font:inherit;padding:4px 12px;border-radius:99px;border:1px solid;background:none;color:inherit;cursor:pointer';b.onclick=()=>location.reload();s.append(b)}).catch(()=>{})</script></footer>
 <script>
 /* Tri par atouts : partagé par le swipe et la Boussole (inséré par build.py à la place de __ATOUTS__).
    Chaque métier porte une liste de codes "at" ; TR = libellés, TN = choses à éviter. */

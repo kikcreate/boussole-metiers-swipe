@@ -74,6 +74,8 @@ button.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border
 :root[data-theme="dark"] .tag.hot{color:var(--on-forest)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tag.hot{color:var(--on-forest)}}
 
+#print{display:none}
+@media print{body.pr{background:#fff;color:#000;font-size:11pt}body.pr>*:not(#print){display:none!important}body.pr #print{display:block}#print article{break-inside:avoid;border-top:1px solid #999;padding:10px 0}#print h1{font-size:20pt}#print h2{font-size:14pt}#print p,#print ul{margin:4px 0}#print a{color:#000}}
 section.view{padding-block:36px 72px}
 .band{padding-block:44px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
@@ -326,11 +328,14 @@ footer .wrap{display:flex;flex-direction:column;gap:8px}
   <span class="eyebrow">Étape 1 bis · Partir de soi</span>
   <h2>Mes atouts</h2>
   <p class="lede">Cochez ce qui vous ressemble : les métiers se classent aussitôt, en commençant par ceux qui utilisent le plus de vos atouts. Choisissez-en plutôt 5 à 8.</p>
+  <div id="atQuiz"></div>
   <div id="atSug"></div>
+  <p class="note">Touchez une fois pour cocher, une deuxième fois pour « beaucoup » (ou « surtout pas »), une troisième pour décocher.</p>
   <div class="stack" id="atPick" style="gap:26px"></div>
   <div class="row atbar"><span id="atCount" role="status"></span><span class="row" style="gap:8px"><button class="btn small" id="atClear">Effacer</button><button class="btn primary small" id="atGo">Voir mes pistes</button></span></div>
   <div class="stack" id="atRes" style="scroll-margin-top:130px"></div>
-  <p class="note">Les atouts associés à chaque métier sont une estimation de Boussole Métiers à partir de la description du métier, pas une donnée officielle. C’est un point de départ : vérifiez la fiche Onisep et, si possible, rencontrez un·e professionnel·le. Une qualité qui vous manque aujourd’hui peut aussi s’apprendre.</p>
+  <div id="atHist"></div>
+  <p class="note">Les horaires décalés sont repérés surtout d’après les fiches Onisep : un métier sans mention peut en comporter. Le télétravail est estimé et dépend de l’employeur. Les atouts associés à chaque métier sont une estimation de Boussole Métiers à partir de la description du métier, pas une donnée officielle. C’est un point de départ : vérifiez la fiche Onisep et, si possible, rencontrez un·e professionnel·le. Une qualité qui vous manque aujourd’hui peut aussi s’apprendre.</p>
 </div></section>
 
 <!-- ============ METIERS ============ -->
@@ -356,10 +361,11 @@ footer .wrap{display:flex;flex-direction:column;gap:8px}
     <button class="chip" id="ffav" aria-pressed="false">★ Mes favoris</button>
   </div>
   <div class="row" style="justify-content:space-between"><p class="note" id="jobCount"></p>
-    <div class="row"><label class="note" for="fsort">Classer par</label><select id="fsort" class="sel"></select><button class="btn small" id="cmpBtn">Comparer mes favoris</button><button class="btn small" id="fclear">Réinitialiser</button></div></div>
+    <div class="row"><label class="note" for="fsort">Classer par</label><select id="fsort" class="sel"></select><button class="btn small" id="pdfBtn">📄 Mes favoris en PDF</button><button class="btn small" id="cmpBtn">Comparer mes favoris</button><button class="btn small" id="fclear">Réinitialiser</button></div></div>
   <div class="grid" id="jobs"></div>
   <p class="note">« Recrute beaucoup » : métiers classés parmi les plus recherchés ou les plus difficiles à pourvoir dans l’enquête Besoins en main-d’œuvre 2026 de France Travail. D’autres métiers recrutent aussi. La situation varie selon les régions : vérifiez pour votre bassin d’emploi sur <a href="https://statistiques.francetravail.org/bmo" target="_blank" rel="noopener">statistiques.francetravail.org/bmo</a>. Les durées de formation sont des ordres de grandeur.</p>
 </div></section>
+<div id="print"></div>
 <dialog id="jobDlg" aria-labelledby="jobTitle"><div class="dlg" id="jobDlgBody"></div></dialog>
 
 <!-- ============ AIDES ============ -->
@@ -846,12 +852,12 @@ const SAL={"infirmier": [1890, 0], "aidesoignant": [1867, 0], "aes": [1867, 0], 
 const FICHE={"infirmier": "https://www.onisep.fr/ressources/Univers-Metier/Metiers/infirmier-infirmiere", "aidesoignant": "https://www.onisep.fr/ressources/univers-metier/metiers/aide-soignant-aide-soignante", "aes": "https://www.onisep.fr/ressources/univers-metier/metiers/accompagnant-educatif-et-social-accompagnante-educative-et-sociale", "auxpuer": "https://www.onisep.fr/ressources/univers-metier/metiers/auxiliaire-de-puericulture", "educspe": "https://www.onisep.fr/ressources/univers-metier/metiers/educateur-specialise-educatrice-specialisee", "kine": "https://www.onisep.fr/ressources/univers-metier/metiers/masseur-kinesitherapeute", "psy": "https://www.onisep.fr/ressources/univers-metier/metiers/psychologue", "ambulancier": "https://www.onisep.fr/ressources/univers-metier/metiers/ambulancier-ambulanciere", "secmed": "https://www.onisep.fr/ressources/univers-metier/metiers/secretaire-medical-medicale", "prepapharma": "https://www.onisep.fr/ressources/univers-metier/metiers/preparateur-preparatrice-en-pharmacie", "support": "https://www.onisep.fr/ressources/univers-metier/metiers/technicien-technicienne-de-maintenance-en-informatique", "data": "https://www.onisep.fr/ressources/univers-metier/metiers/data-analyst", "ux": "https://www.onisep.fr/ressources/univers-metier/metiers/ux-designer", "cdp": "https://www.onisep.fr/ressources/univers-metier/metiers/chef-cheffe-de-projet-web-mobile", "maintenance": "https://www.onisep.fr/ressources/univers-metier/metiers/technicien-technicienne-de-maintenance-industrielle", "soudeur": "https://www.onisep.fr/ressources/univers-metier/metiers/soudeur-soudeuse", "ingenieur": "https://www.onisep.fr/ressources/univers-metier/metiers/ingenieur-ingenieure-logiciel", "rse": "https://www.onisep.fr/ressources/univers-metier/metiers/responsable-rse-responsabilite-societale-des-entreprises", "paysagiste": "https://www.onisep.fr/ressources/univers-metier/metiers/ouvrier-ouvriere-paysagiste", "maraicher": "https://www.onisep.fr/ressources/univers-metier/metiers/maraicher-maraichere", "proprete": "https://www.onisep.fr/ressources/univers-metier/metiers/agent-agente-de-proprete-et-d-hygiene", "couvreur": "https://www.onisep.fr/ressources/univers-metier/metiers/couvreur-couvreuse", "macon": "https://www.onisep.fr/ressources/univers-metier/metiers/macon-maconne", "electricien": "https://www.onisep.fr/ressources/univers-metier/metiers/electricien-installateur-electricienne-installatrice", "plombier": "https://www.onisep.fr/ressources/univers-metier/metiers/plombier-plombiere", "menuisier": "https://www.onisep.fr/ressources/univers-metier/metiers/menuisier-menuisiere", "conducteurtravaux": "https://www.onisep.fr/ressources/univers-metier/metiers/conducteur-conductrice-de-travaux", "comptable": "https://www.onisep.fr/ressources/univers-metier/metiers/comptable", "assistant": "https://www.onisep.fr/ressources/univers-metier/metiers/assistant-assistante-de-direction", "commercial": "https://www.onisep.fr/ressources/univers-metier/metiers/commercial-commerciale-sedentaire", "vendeur": "https://www.onisep.fr/ressources/univers-metier/metiers/vendeur-vendeuse-en-magasin", "rh": "https://www.onisep.fr/ressources/univers-metier/metiers/charge-chargee-de-recrutement-en-agence-d-emploi", "immo": "https://www.onisep.fr/ressources/univers-metier/metiers/agent-immobilier-agente-immobiliere", "serveur": "https://www.onisep.fr/ressources/univers-metier/metiers/serveur-serveuse-en-restauration-restaurant-cafe-bar-brasserie", "boulanger": "https://www.onisep.fr/ressources/univers-metier/metiers/boulanger-boulangere", "routier": "https://www.onisep.fr/ressources/univers-metier/metiers/conducteur-routier-conductrice-routiere", "cariste": "https://www.onisep.fr/ressources/univers-metier/metiers/magasinier-magasiniere-cariste", "mecanicien": "https://www.onisep.fr/ressources/univers-metier/metiers/technicien-technicienne-automobile", "com": "https://www.onisep.fr/ressources/univers-metier/metiers/charge-chargee-de-communication-interne", "journaliste": "https://www.onisep.fr/ressources/univers-metier/metiers/journaliste", "coiffeur": "https://www.onisep.fr/ressources/univers-metier/metiers/coiffeur-coiffeuse", "animateur": "https://www.onisep.fr/ressources/univers-metier/metiers/animateur-socioculturel-animatrice-socioculturelle"};
 const $ = (s, r=document) => r.querySelector(s);
 const KEY = "boussole.v1";
-const def = {sit:null, ans:{}, vals:[], dur:9, etu:9, mat:[], done:false, favs:[], checks:{}, at:[], no:[], step:"intro", qi:0, cvDone:false};
+const def = {sit:null, ans:{}, vals:[], dur:9, etu:9, mat:[], done:false, favs:[], checks:{}, at:[], no:[], lv:{}, nmax:9, smin:0, hist:[], step:"intro", qi:0, cvDone:false};
 let state = Object.assign({}, def);
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
 const M = METIERS.map(m => ({id:m[0], nom:m[1], sect:m[2], ri:m[3], niv:m[4], dur:m[5], vals:m[6], rec:!!m[7], desc:m[8], acces:m[9], n:X[m[0]][0], reg:!!X[m[0]][1], q:X[m[0]][2], kw:X[m[0]][3], ch:X[m[0]][4], sal:SAL[m[0]]||null, at:AT[m[0]].split(" ")}));
-atInit(M); state.favs=unalias(state.favs); state.at=atClean(state.at,TL); state.no=atClean(state.no,TN);
+atInit(M); state.favs=unalias(state.favs); { const p=atProf(state); Object.assign(state,{at:p.y,no:p.n,lv:p.lv,nmax:p.nmax,smin:p.smin}); } if(!Array.isArray(state.hist)) state.hist=[];
 const youth = () => ["collegien","lyceen","etudiant"].includes(state.sit);
 const nrm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’`]/g,"'");
 const salTxt = m => m.sal ? "À partir de "+m.sal[0].toLocaleString("fr-FR")+" € brut par mois"+(m.sal[0]<=1868?" (niveau du Smic)":"") : "";
@@ -881,7 +887,7 @@ function matchJob(m){
 /* score unique : test + atouts + goûts (swipe et favoris) */
 function swipeData(){ let s={}; try{ s=JSON.parse(localStorage.getItem("bm_swipe_v1")||"{}")||{}; }catch(e){} const a=x=>Array.isArray(x)?x:[]; return {y:unalias([...a(s.y),...state.favs]),n:unalias(s.n),r:unalias(s.m)}; }
 function testMap(){ const t=state.done?Object.fromEntries(M.map(m=>[m.id,matchJob(m).p])):null; try{ if(t) localStorage.setItem("bm_test",JSON.stringify(t)); else localStorage.removeItem("bm_test"); }catch(e){} return t; }
-const forYou=()=>pourVous(M,Object.assign({test:testMap(),at:state.at,no:state.no},swipeData()));
+const forYou=()=>pourVous(M,Object.assign({test:testMap(),P:atProf(state)},swipeData()));
 const topFor=(fy,n)=>M.map(m=>({m,p:fy.get(m.id).p})).sort((a,b)=>b.p-a.p||a.m.nom.localeCompare(b.m.nom,"fr")).slice(0,n);
 const srcTxt=fy=>Object.keys(fy.values().next().value.parts).map(k=>({test:"votre test",at:"vos atouts",go:"vos métiers aimés"})[k]).join(", ").replace(/, ([^,]*)$/," et $1");
 /* métiers proches : atouts communs, secteur, familles d’intérêts, niveau voisin */
@@ -898,7 +904,7 @@ function why(m, r){
 /* ---------- routeur ---------- */
 const VIEWS=["accueil","test","atouts","metiers","aides","cv","plan"];
 function route(){
-  let v=(location.hash||"#accueil").slice(1); if(!VIEWS.includes(v)) v="accueil";
+  let v=(location.hash||"#accueil").slice(1); const pdf=v==="imprimer"; if(pdf){ v="metiers"; history.replaceState(null,"","#metiers"); setTimeout(printFavs,400); } if(!VIEWS.includes(v)) v="accueil";
   if($("#jobDlg").open) $("#jobDlg").close();
   VIEWS.forEach(n=>{ $("#v-"+n).hidden = n!==v; });
   document.querySelectorAll("[data-nav]").forEach(a=>{ if(a.dataset.nav===v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
@@ -1008,39 +1014,103 @@ function renderQuiz(){
 }
 
 /* ---------- atouts ---------- */
-const hasAt=()=>state.at.length+state.no.length>0;
-const atTags=(m,a)=>a.ok.map(k=>`<span class="tag ok">✓ ${TL[k]}</span>`).join("")+a.ko.map(k=>`<span class="tag ko">À éviter : ${TN[k].toLowerCase()}</span>`).join("");
 const CVAT=["so el","en","og","nu","nu","an","em ut","tr","ma","ct","og","pl",""];
 function sugCV(){ if(!cvMem||cvMem===CV_EXEMPLE) return []; const n=nrm(cvMem); return [...new Set(SKILLS.flatMap((s,i)=>s[1].test(n)?CVAT[i].split(" ").filter(Boolean):[]))]; }
 function sugLikes(){ const y=swipeData().y.map(byId).filter(Boolean); if(y.length<GMIN) return []; return Object.keys(TL).map(k=>{ const f=y.filter(m=>m.at.includes(k)).length/y.length; return {k,f,l:f/((TRARE[k]||1)/M.length)}; }).filter(x=>x.f>=.5&&x.l>=1.25).sort((a,b)=>b.f*b.l-a.f*a.l).slice(0,6).map(x=>x.k); }
+/* groups : [titre, codes, 1 si points à éviter] */
 function sugBox(el,groups,done){
-  const g=groups.map(([t,a])=>[t,a.filter(k=>!state.at.includes(k)&&!state.no.includes(k))]).filter(x=>x[1].length);
-  el.innerHTML=g.length?`<div class="card stack" style="gap:14px"><h3>Atouts proposés pour vous</h3>${g.map(([t,a])=>`<div class="stack" style="gap:8px"><span class="note">${t}</span><div class="row" style="gap:8px">${a.map(k=>`<button class="chip" data-sug="${k}">+ ${TL[k]}</button>`).join("")}</div></div>`).join("")}<p class="note">Touchez ceux qui vous correspondent vraiment, ignorez les autres.</p></div>`:"";
-  el.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>{ if(!state.at.includes(b.dataset.sug)) state.at.push(b.dataset.sug); save(); toast("Ajouté à vos atouts"); done(); });
+  const has=k=>state.at.includes(k)||state.no.includes(k), g=groups.map(([t,a,neg])=>[t,a.filter(k=>!has(k)),neg]).filter(x=>x[1].length);
+  el.innerHTML=g.length?`<div class="card stack" style="gap:14px"><h3>Atouts proposés pour vous</h3>${g.map(([t,a,neg],i)=>`<div class="stack" style="gap:8px"><span class="note">${t}</span><div class="row" style="gap:8px">${a.map(k=>`<button class="chip" data-g="${i}" data-sug="${k}">+ ${neg?"À éviter : "+TN[k].toLowerCase():TL[k]}</button>`).join("")}${a.length>1?`<button class="btn small" data-g="${i}" data-all>Tout ajouter</button>`:""}</div></div>`).join("")}<p class="note">Gardez ceux qui vous correspondent vraiment, ignorez les autres.</p></div>`:"";
+  el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ const [,a,neg]=g[+b.dataset.g]; (b.dataset.sug?[b.dataset.sug]:a).forEach(k=>{ if(!has(k)) (neg?state.no:state.at).push(k); }); save(); toast("Ajouté à votre profil"); done(); });
 }
+/* mini-questionnaire : situations du quotidien -> codes (un « - » devant = à éviter) */
+const SITU=[
+ ["Un appareil tombe en panne chez vous.",[["Je le démonte pour voir","ma an"],["Je cherche la solution sur internet","nu cu"],["J’appelle quelqu’un et j’explique le problème","so el"],["Je bricole une solution provisoire","ad ma"]]],
+ ["Votre groupe prépare une sortie.",[["Je fais le planning","og"],["Je gère le budget","ch rg"],["J’entraîne tout le monde","en in"],["Je mets l’ambiance","so im"],["J’aide sans me mettre en avant","di"]]],
+ ["Un·e proche ne va pas bien.",[["J’écoute longtemps","el em pa"],["Je cherche une solution avec la personne","an ca"],["Je lui rends service","ut ad"],["Je ne sais pas trop quoi faire",""]]],
+ ["On vous dit souvent que vous êtes…",[["Patient·e","pa"],["Sociable","so"],["Sérieux·se","rg"],["Curieux·se","cu"],["Débrouillard·e","ad au"],["Créatif·ve","im ct"],["Prudent·e","vg"]]],
+ ["Un imprévu bouscule votre journée.",[["Je garde mon calme","ca"],["Je m’adapte, ça me plaît","ad"],["Je refais un plan","og"],["Ça me stresse beaucoup","-ca"]]],
+ ["Votre samedi idéal ?",[["Dehors, dans la nature","ex na"],["Du sport","ph bo"],["Fabriquer, cuisiner, créer","ma ct"],["Lire, apprendre, être au calme","cu sl"],["Voir du monde","so eq"]]],
+ ["Il faut présenter un projet devant un groupe.",[["J’aime prendre la parole","pl"],["Je préfère écrire le texte","er"],["Je préfère faire les visuels","ct nu"],["J’explique bien aux autres","tr"],["Je préfère éviter","-pl"]]],
+ ["On vous confie un travail long et minutieux.",[["Je soigne chaque détail","pc pa"],["Je vérifie tout deux fois","rg vg"],["J’ai vite besoin de bouger","bo ph"]]],
+ ["On vous confie des enfants pour l’après-midi.",[["Super !","ef"],["Je leur apprends quelque chose","ef tr"],["Ce n’est pas pour moi",""]]],
+ ["Plus tard, vous vous voyez…",[["Dans un bureau","bu"],["Dehors ou sur un chantier","ex"],["Souvent sur la route","dp"],["Auprès de personnes à aider","ut"],["Chez moi, en télétravail","tl"],["Avec mes soirées et week-ends libres","-hd"]]]
+];
+let sq=null, sqRes=null;
+function drawSitu(){
+  const el=$("#atQuiz");
+  if(!sq){ el.innerHTML=`<div class="card stack" style="gap:10px"><h3>Pas facile de se décrire ?</h3><p>Dix situations du quotidien, et le site vous propose des atouts. Comptez 2 minutes.</p><div class="row"><button class="btn small" id="sqGo">${sqRes?"Refaire le questionnaire":"M’aider à trouver mes atouts"}</button></div></div>`; $("#sqGo").onclick=()=>{ sq={i:0,a:SITU.map(()=>[])}; drawSitu(); }; return; }
+  const [q,o]=SITU[sq.i], a=sq.a[sq.i], last=sq.i===SITU.length-1;
+  el.innerHTML=`<div class="card stack"><span class="eyebrow">Situation ${sq.i+1} sur ${SITU.length} · plusieurs réponses possibles</span><h3>${q}</h3><div class="row" style="gap:8px">${o.map((x,k)=>`<button class="chip" data-r="${k}" aria-pressed="${a.includes(k)}">${x[0]}</button>`).join("")}</div>
+  <div class="row"><button class="btn small" id="sqPrev">${sq.i?"← Précédente":"Fermer"}</button><button class="btn primary small" id="sqNext">${last?"Voir mes atouts":"Suivante →"}</button></div></div>`;
+  el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ const k=+b.dataset.r, j=a.indexOf(k); if(j>=0) a.splice(j,1); else a.push(k); b.setAttribute("aria-pressed",j<0); });
+  $("#sqPrev").onclick=()=>{ if(sq.i) sq.i--; else sq=null; drawSitu(); };
+  $("#sqNext").onclick=()=>{ if(!last){ sq.i++; return drawSitu(); }
+    const c={}; sq.a.forEach((r,i)=>r.forEach(k=>SITU[i][1][k][1].split(" ").filter(Boolean).forEach(x=>c[x]=(c[x]||0)+1)));
+    const l=Object.keys(c).sort((x,y)=>c[y]-c[x]); sqRes={y:l.filter(k=>k[0]!=="-").slice(0,10),n:l.filter(k=>k[0]==="-").map(k=>k.slice(1))}; sq=null;
+    renderAtouts(); if(!l.length) toast("Aucune réponse choisie"); else $("#atSug").scrollIntoView({block:"center"}); };
+}
+const NMAX=[[9,"Peu importe"],[0,"Sans diplôme"],[3,"Jusqu’au CAP"],[4,"Jusqu’au bac"],[5,"Jusqu’à bac+2"],[6,"Jusqu’à bac+3"],[7,"Jusqu’à bac+5"]], SMIN=[0,2000,2200,2500,2800];
 function renderAtouts(){
-  sugBox($("#atSug"),[["D’après votre CV",sugCV()],["D’après les métiers que vous aimez",sugLikes()]],renderAtouts);
-  const chips=(o,sel,attr)=>`<div class="row" style="gap:8px">${Object.entries(o).map(([k,v])=>`<button class="chip" ${attr}="${k}" aria-pressed="${sel.includes(k)}">${v}</button>`).join("")}</div>`;
-  $("#atPick").innerHTML=TR.g.map(([t,o])=>`<fieldset><legend>${t}</legend>${chips(o,state.at,"data-at")}</fieldset>`).join("")+`<fieldset class="no"><legend>Ce que je préfère éviter</legend>${chips(TN,state.no,"data-no")}</fieldset>`;
-  const flip=(k,a,b)=>{ const i=a.indexOf(k); if(i>=0) a.splice(i,1); else { a.push(k); const j=b.indexOf(k); if(j>=0) b.splice(j,1); } save(); $("#atPick").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.at?state.at.includes(x.dataset.at):state.no.includes(x.dataset.no))); drawAtouts(); };
+  drawSitu();
+  sugBox($("#atSug"),[["D’après vos réponses au questionnaire",sqRes?sqRes.y:[]],["À éviter, d’après vos réponses",sqRes?sqRes.n:[],1],["D’après votre CV",sugCV()],["D’après les métiers que vous aimez",sugLikes()]],renderAtouts);
+  const chips=(o,attr)=>`<div class="row" style="gap:8px">${Object.keys(o).map(k=>`<button class="chip" ${attr}="${k}"></button>`).join("")}</div>`;
+  $("#atPick").innerHTML=TR.g.map(([t,o])=>`<fieldset><legend>${t}</legend>${chips(o,"data-at")}</fieldset>`).join("")+`<fieldset class="no"><legend>Ce que je préfère éviter</legend>${chips(TN,"data-no")}</fieldset>
+  <fieldset><legend>Mes souhaits</legend><div class="row"><label>Études <select id="wN" class="sel">${NMAX.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select></label><label>Salaire de départ <select id="wS" class="sel">${SMIN.map(x=>`<option value="${x}">${x?"Au moins "+x.toLocaleString("fr-FR")+" € brut":"Peu importe"}</option>`).join("")}</select></label></div><p class="note" style="margin-top:8px">Les métiers dont le salaire n’est pas connu restent affichés.</p></fieldset>`;
+  $("#wN").value=state.nmax; $("#wS").value=state.smin;
+  $("#wN").onchange=e=>{ state.nmax=+e.target.value; save(); drawAtouts(); }; $("#wS").onchange=e=>{ state.smin=+e.target.value; save(); drawAtouts(); };
+  const paint=()=>$("#atPick").querySelectorAll(".chip").forEach(x=>{ const k=x.dataset.at||x.dataset.no, no=!x.dataset.at, on=(no?state.no:state.at).includes(k); x.setAttribute("aria-pressed",on); x.textContent=(no?TN:TL)[k]+(on&&state.lv[k]?(no?" · surtout pas":" · beaucoup"):""); });
+  const flip=(k,a,b)=>{ const i=a.indexOf(k); if(i<0){ a.push(k); delete state.lv[k]; const j=b.indexOf(k); if(j>=0) b.splice(j,1); } else if(!state.lv[k]) state.lv[k]=1; else { a.splice(i,1); delete state.lv[k]; } save(); paint(); drawAtouts(); };
   $("#atPick").querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>flip(b.dataset.at,state.at,state.no));
   $("#atPick").querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>flip(b.dataset.no,state.no,state.at));
-  $("#atClear").onclick=()=>{ state.at=[]; state.no=[]; save(); renderAtouts(); };
+  $("#atClear").onclick=()=>{ Object.assign(state,{at:[],no:[],lv:{},nmax:9,smin:0}); save(); renderAtouts(); };
   $("#atGo").onclick=()=>$("#atRes").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-  drawAtouts();
+  paint(); drawAtouts();
+}
+const topAt=P=>M.map(m=>({m,a:atScore(m,P)})).filter(x=>x.a.ok.length&&!x.a.red.length&&!x.a.sk.length).sort((x,y)=>y.a.s-x.a.s||x.m.nom.localeCompare(y.m.nom,"fr"));
+const lcl=a=>a.map(x=>"« "+x[0].toLowerCase()+x.slice(1)+" »").join(", ");
+/* ce qui colle moins : rédhibitoires, points à éviter, souhaits non tenus, atouts « beaucoup » peu utilisés */
+function moins(a){ return [a.red.length?"point rédhibitoire : "+lcl(a.red.map(k=>TN[k])):"", (k=>k.length?"à éviter : "+lcl(k.map(x=>TN[x])):"")(a.ko.filter(k=>!a.red.includes(k))), ...a.sk, a.mi.length?"peu utilisé ici : "+lcl(a.mi.map(k=>TL[k])):""].filter(Boolean).join(" ; "); }
+function pourquoi(m,r){
+  const a=r.a, plus=[];
+  if(a&&a.ok.length) plus.push("vous avez coché "+lcl(a.ok.slice().sort((x,y)=>(state.lv[y]||0)-(state.lv[x]||0)).slice(0,5).map(k=>TL[k])));
+  if(r.parts.go>=65){ const v=swipeData().y.filter(i=>i!==m.id).map(byId).filter(Boolean).map(x=>({x,s:x.at.filter(k=>m.at.includes(k)).length/Math.max(x.at.length,m.at.length)+(x.sect===m.sect?.3:0)})).sort((x,y)=>y.s-x.s)[0]; if(v&&v.s>=.4) plus.push("il ressemble à « "+v.x.nom+" », que vous aimez"); }
+  if(r.parts.test>=55){ const t=topLetters().slice(0,3).filter(l=>m.ri.includes(l)); if(t.length) plus.push("votre test vous situe côté "+t.map(l=>PROFILS[l].nom.toLowerCase()).join(" et ")); }
+  const mo=a?moins(a):"";
+  return `<div><h4>Pourquoi ce métier ?</h4><p>${plus.length?(r.p>=40?"Proposé car ":"En commun : ")+plus.join(" ; ")+".":"Peu de points communs avec votre profil pour l’instant."}</p>${mo?`<p>Ce qui colle moins : ${mo}.</p>`:""}<p class="note">Score : ${r.p} % (${partsTxt(r.parts)})</p></div>`;
 }
 function drawAtouts(){
-  const n=state.at.length, c=state.no.length, r=$("#atRes");
+  const P=atProf(state), n=P.y.length, c=P.n.length, r=$("#atRes"); drawHist(P);
   $("#atCount").textContent=n||c?`${n} atout${n>1?"s":""}${c?` · ${c} à éviter`:""}`:"Rien de coché pour l’instant";
-  $("#atGo").disabled=!n; $("#atClear").disabled=!n&&!c;
+  $("#atGo").disabled=!n; $("#atClear").disabled=!P.on;
   if(!n){ r.innerHTML=""; return; }
-  const top=M.map(m=>({m,a:atScore(m,state.at,state.no)})).filter(x=>x.a.ok.length).sort((x,y)=>y.a.s-x.a.s||x.m.nom.localeCompare(y.m.nom,"fr")).slice(0,12);
-  r.innerHTML=`<h3>Vos ${top.length} premières pistes</h3><div class="grid">${top.map(({m,a})=>`<article class="job"><button class="star" data-fav="${m.id}" aria-pressed="${state.favs.includes(m.id)}" aria-label="Favori : ${m.nom}">★</button>
-   <button class="open" data-open="${m.id}"><span class="eyebrow">${a.ok.length} atout${a.ok.length>1?"s":""} sur ${n}</span><h3>${m.nom}</h3><p>${m.desc}</p><span class="meta">${atTags(m,a)}</span><span class="meta"><span class="tag">${NIVEAUX[m.n].split(" (")[0]}</span>${m.rec?`<span class="tag hot">Recrute beaucoup</span>`:""}</span></button></article>`).join("")}</div>
+  const all=topAt(P), top=all.slice(0,12);
+  r.innerHTML=(top.length?`<h3>${top.length>1?`Vos ${top.length} premières pistes`:"Votre première piste"}</h3><div class="grid">${top.map(({m,a})=>{ const mo=moins(a); return `<article class="job"><button class="star" data-fav="${m.id}" aria-pressed="${state.favs.includes(m.id)}" aria-label="Favori : ${m.nom}">★</button>
+   <button class="open" data-open="${m.id}"><span class="eyebrow">${a.ok.length} atout${a.ok.length>1?"s":""} sur ${n}</span><h3>${m.nom}</h3><p>${m.desc}</p><span class="meta">${a.ok.map(k=>`<span class="tag ok">✓ ${TL[k]}</span>`).join("")}</span>${mo?`<span class="note">Colle moins : ${mo}</span>`:""}<span class="meta"><span class="tag">${NIVEAUX[m.n].split(" (")[0]}</span>${m.rec?`<span class="tag hot">Recrute beaucoup</span>`:""}</span></button></article>`; }).join("")}</div>`:`<p class="card">Aucun métier ne respecte tous vos points « surtout pas » et vos souhaits. Assouplissez-en un.</p>`)+`
   <div class="row"><button class="btn primary" id="atAll">Classer et filtrer les ${M.length} métiers</button><a class="btn" href="index.html">🃏 Les découvrir en swipe</a></div>`;
   r.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openJob(b.dataset.open));
   r.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{ toggleFav(b.dataset.fav); b.setAttribute("aria-pressed",state.favs.includes(b.dataset.fav)); });
   $("#atAll").onclick=()=>{ F.sort="atouts"; location.hash="#metiers"; };
+}
+/* évolution du profil : photos datées, gardées dans l'état donc dans le code de sauvegarde BM2 */
+function drawHist(P){
+  const el=$("#atHist"), day=x=>x.split("-").reverse().join("/"), h=state.hist.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)).map(x=>({d:x.d,y:atClean(x.y,TL),t:(Array.isArray(x.t)?x.t:[]).map(byId).filter(Boolean)}));
+  if(!P.y.length&&!h.length){ el.innerHTML=""; return; }
+  el.innerHTML=`<div class="card stack" style="gap:12px"><h3>L’évolution de mon profil</h3><p class="note">Enregistrez une photo de votre profil de temps en temps pour voir ce qui change. Elle est gardée sur cet appareil et dans votre code de sauvegarde.</p>
+  ${h.length?`<ul>${h.map((x,i)=>{ const p=h[i-1], add=p?x.y.filter(k=>!p.y.includes(k)):[], rem=p?p.y.filter(k=>!x.y.includes(k)):[]; return `<li><b>${day(x.d)}</b> : ${p?(add.length||rem.length?[add.length?"nouveau : "+lcl(add.map(k=>TL[k])):"",rem.length?"retiré : "+lcl(rem.map(k=>TL[k])):""].filter(Boolean).join(" ; "):"mêmes atouts"):x.y.length+" atout"+(x.y.length>1?"s":"")}. En tête : ${x.t.map(m=>m.nom).join(", ")||"aucun métier"}.</li>`; }).join("")}</ul>`:""}
+  ${P.y.length?`<div class="row"><button class="btn small" id="hAdd">Enregistrer mon profil du jour</button></div>`:""}</div>`;
+  if($("#hAdd")) $("#hAdd").onclick=()=>{ const z=new Date(), d=[z.getFullYear(),String(z.getMonth()+1).padStart(2,"0"),String(z.getDate()).padStart(2,"0")].join("-"); state.hist=[...state.hist.filter(x=>x&&x.d!==d),{d,y:P.y.slice(),t:topAt(P).slice(0,3).map(x=>x.m.id)}].slice(-8); save(); toast("Profil enregistré"); drawHist(P); };
+}
+/* favoris en PDF : page dédiée envoyée à l'impression du navigateur (« Enregistrer en PDF ») */
+function printFavs(){
+  const ms=unalias(state.favs).map(byId).filter(Boolean); if(!ms.length) return toast("Ajoutez d’abord des favoris (★)");
+  const fy=forYou(), P=atProf(state), li=(t,v)=>v?`<p><b>${t} :</b> ${v}</p>`:"";
+  $("#print").innerHTML=`<h1>Mes métiers favoris</h1><p>Boussole Métiers, le ${new Date().toLocaleDateString("fr-FR")}</p>
+  ${li("Mes intérêts (test)",state.done?topLetters().slice(0,3).map(l=>PROFILS[l].nom).join(", "):"")}${li("Mes atouts",P.y.map(k=>TL[k]+(P.lv[k]?" (beaucoup)":"")).join(" · "))}${li("Je préfère éviter",P.n.map(k=>TN[k]+(P.lv[k]?" (surtout pas)":"")).join(" · "))}
+  ${ms.map(m=>`<article><h2>${m.nom}</h2><p>${m.sect} · ${NIVEAUX[m.n]}${fy?" · "+fy.get(m.id).p+" % pour moi":""}</p><p>${m.desc}</p>${li("Qualification clé",m.q+(m.reg?" (obligatoire pour exercer)":""))}<p><b>Pour y arriver :</b></p><ul>${m.ch.map(c=>`<li>${TYPES[c[0]]} (${c[2].toLowerCase()}) : ${c[1]}</li>`).join("")}</ul>${li("Salaire débutant indicatif",salTxt(m))}${li("Fiche Onisep",FICHE[m.id]?`<a href="${FICHE[m.id]}">${FICHE[m.id]}</a>`:"")}<p><b>Mes notes :</b> ……………………………………………………………………………………</p></article>`).join("")}
+  <p>Informations indicatives relevées sur Onisep et France Travail en 2026, à vérifier avant toute décision.</p>`;
+  document.body.appendChild($("#print")); document.body.classList.add("pr");
+  window.addEventListener("afterprint",()=>document.body.classList.remove("pr"),{once:true}); window.print();
 }
 
 /* ---------- métiers ---------- */
@@ -1059,7 +1129,7 @@ function renderJobs(){
     $("#facc").innerHTML+=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join(""); $("#facc").onchange=e=>{F.acc=e.target.value; drawJobs();};
     $("#fval").innerHTML+=Object.entries(VALEURS).map(([k,v])=>`<option value="${k}">${v}</option>`).join(""); $("#fval").onchange=e=>{F.val=e.target.value; drawJobs();};
     $("#fsort").onchange=e=>{F.sort=e.target.value; drawJobs();};
-    $("#cmpBtn").onclick=openCompare;
+    $("#cmpBtn").onclick=openCompare; $("#pdfBtn").onclick=printFavs;
     $("#fclear").onclick=()=>{ F=Object.assign({},F0); ["fq","fsect","ffam","facc","fval"].forEach(i=>$("#"+i).value=""); $("#fdur").value="9"; $("#fniv").value="9"; drawJobs(); }; }
   const fy=forYou();
   $("#fsort").innerHTML=Object.entries(SORTS).filter(([k])=>(k!=="pert"||fy)&&(k!=="atouts"||state.at.length)).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
@@ -1071,7 +1141,7 @@ function drawJobs(){
   $("#frec").setAttribute("aria-pressed",F.rec); $("#ffav").setAttribute("aria-pressed",F.fav);
   const norm=x=>x.toLowerCase().normalize("NFD").replace(/[̀-ͯ·]/g,"");
   let list=M.filter(m=>(!F.q||norm(m.nom+" "+m.desc+" "+m.sect).includes(norm(F.q)))&&(!F.sect||m.sect===F.sect)&&m.dur<=F.dur&&(!F.rec||m.rec)&&(!F.fav||state.favs.includes(m.id))&&(!F.fam||m.ri.includes(F.fam))&&m.n<=F.niv&&(!F.acc||m.ch.some(c=>c[0]===F.acc))&&(!F.val||m.vals.includes(F.val)));
-  const fy=forYou(); list=list.map(m=>({m,p:fy?fy.get(m.id).p:null,a:state.at.length?atScore(m,state.at,state.no):null}));
+  const fy=forYou(); list=list.map(m=>({m,p:fy?fy.get(m.id).p:null,a:state.at.length?atScore(m,atProf(state)):null}));
   const az=(a,b)=>a.m.nom.localeCompare(b.m.nom,"fr"), by=f=>(a,b)=>f(a)-f(b)||az(a,b);
   list.sort({pert:by(x=>-x.p),atouts:by(x=>x.a?-x.a.s:0),az,dur:by(x=>x.m.dur),niv:by(x=>x.m.n),sal:by(x=>x.m.sal?-x.m.sal[0]:1),rec:by(x=>x.m.rec?0:1),sect:(a,b)=>a.m.sect.localeCompare(b.m.sect,"fr")||az(a,b),fam:by(x=>L.indexOf(x.m.ri[0]))}[F.sort]);
   const grp=F.sort==="sect"?(m=>m.sect):F.sort==="fam"?(m=>m.ri[0]+" · "+PROFILS[m.ri[0]].nom):null; let last=null;
@@ -1086,12 +1156,12 @@ function openJob(id){
   const m=byId(id), d=$("#jobDlg"), fy=forYou(), r=fy?fy.get(id):null, sal=m.sal;
   $("#jobDlgBody").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div class="stack" style="gap:6px;flex:1;min-width:0"><span class="eyebrow">${m.sect}</span><h2 id="jobTitle" style="font-size:1.7rem">${m.nom}</h2></div><button class="btn small" id="dlgClose" aria-label="Fermer la fiche">Fermer</button></div>
   <div class="row"><div class="riasec-bar" aria-label="Familles d’intérêts : ${m.ri.split("").map(l=>PROFILS[l].nom).join(", ")}">${L.map(l=>`<span class="${m.ri.includes(l)?"on":""}">${l}</span>`).join("")}</div>${r?`<span class="tag">${r.p} % pour vous</span>`:""}${m.rec?`<span class="tag hot">Recrute beaucoup</span>`:""}</div>
-  ${r&&Object.keys(r.parts).length>1?`<p class="note">Détail du score : ${partsTxt(r.parts)}</p>`:""}
+  ${r?pourquoi(m,r):""}
   <p>${m.desc}</p>
   ${(CONCRET[id]||{}).jour?`<div><h4>Au quotidien</h4><p>${CONCRET[id].jour}</p></div>`:""}
   ${[["plus","Les plus"],["cont","Les contraintes"]].map(([k,t])=>(CONCRET[id]||{})[k]?`<div><h4>${t}</h4><ul>${CONCRET[id][k].map(x=>`<li>${x}</li>`).join("")}</ul></div>`:"").join("")}
   <div><h4>Intérêts mobilisés</h4><p>${m.ri.split("").map(l=>PROFILS[l].nom+" ("+PROFILS[l].court.toLowerCase()+")").join(" · ")}</p></div>
-  <div><h4>Atouts utiles dans ce métier</h4><div class="row" style="gap:6px">${m.at.map(k=>`<span class="tag${state.at.includes(k)?" ok":""}">${state.at.includes(k)?"✓ ":""}${TL[k]}</span>`).join("")}</div><p class="note">${state.at.length?"✓ = coché dans « Mes atouts ». ":""}Estimation indicative.</p></div>
+  <div><h4>Atouts utiles dans ce métier</h4><div class="row" style="gap:6px">${m.at.filter(k=>TL[k]).map(k=>`<span class="tag${state.at.includes(k)?" ok":""}">${state.at.includes(k)?"✓ ":""}${TL[k]}</span>`).join("")}</div><p class="note">${state.at.length?"✓ = coché dans « Mes atouts ». ":""}Estimation indicative.</p></div>
   <div><h4>${m.ch.length>1?m.ch.length+" chemins":"Le chemin"} pour y arriver</h4><ul class="chemins">${m.ch.map(c=>`<li class="${c[0]}"><b>${TYPES[c[0]]}</b><span class="dur">${c[2]}</span><br>${c[1]}</li>`).join("")}</ul></div>
   <div class="row" style="gap:24px;align-items:flex-start"><div><h4>Qualification clé</h4><p>${m.q}${m.reg?" <span class=\"tag\">Obligatoire pour exercer</span>":""}</p></div><div><h4>Niveau visé</h4><p>${NIVEAUX[m.n]}</p></div></div>
   ${sal?`<div><h4>Salaire débutant indicatif</h4><p>${salTxt(m)}. <span class="note">Source : Onisep${sal[1]?", fiche d’un métier voisin":""}, novembre 2026. Variable selon le lieu, l’employeur et le statut.</span></p></div>`:""}
